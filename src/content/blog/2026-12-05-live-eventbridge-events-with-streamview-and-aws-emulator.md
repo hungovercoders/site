@@ -261,7 +261,7 @@ USE_REAL_AWS=1 BUS=my-bus ./scripts/tap.sh | streamview serve - --open
 
 streamview is built to take more adapters. Its [design page](https://www.eventcatalog.dev/tools/streamview/docs/explanation/how-streamview-works) says the server knows nothing about any broker and only reads lines of JSON, and each adapter is a small separate program that prints them. The RabbitMQ adapter already works the way this tap does, with a queue of its own that takes nothing from your consumers. The EventBridge icon is in the page waiting.
 
-So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether a guide or a full `streamview eventbridge` command would be wanted. The run against a real account comes before that.
+So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether a guide or a full `streamview eventbridge` command would be wanted. A [prototype of that adapter](https://github.com/hungovercoders/learn.streamview/tree/main/adapters/eventbridge) is already in the repo and runs against the emulator. The run against a real account comes before the issue.
 
 Well done on tapping your first bus, fellow hungovercoder. The longer version, one AWS command at a time, is in the repo at [github.com/hungovercoders/learn.streamview](https://github.com/hungovercoders/learn.streamview), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders).
 
