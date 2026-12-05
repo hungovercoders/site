@@ -1,0 +1,275 @@
+---
+title: Live EventBridge Events with streamview and AWS Emulator
+date: 2026-12-05
+author: dataGriff
+description: Tapping an Amazon EventBridge bus into streamview, the live event timeline from the EventCatalog team, with a made-up craft beer shop running on AWS Emulator and no AWS account in sight
+tags:
+  - EventCatalog
+  - streamview
+  - EventBridge
+  - AWS Emulator
+image:
+  path: /assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/link.png
+---
+
+streamview is the new live event timeline from the EventCatalog team, whose tooling I love, and my goal was to understand if I could use it on a serverless setup with Amazon EventBridge.
+
+[EventCatalog](https://www.eventcatalog.dev) documents the events of a system, and I [deployed it to Azure Static Web Apps](/blog/2024-12-13-deploy-event-catalog-on-azure-static-web-apps/) back in 2024. [streamview](https://www.eventcatalog.dev/tools/streamview) comes from the same company and does a different job. It shows the events as they happen.
+
+This post puts a made-up shop selling [Tiny Rebel](https://www.tinyrebel.co.uk/) beer onto an EventBridge bus, taps that bus into streamview, and answers the serverless question. It is a route through the tools and not the reference for them. The [streamview docs](https://www.eventcatalog.dev/tools/streamview/docs) are the source, and the longer do-it-by-hand version lives in the [learn.streamview](https://github.com/hungovercoders/learn.streamview) repo.
+
+Read on fellow hungovercoder.
+
+## Pre-Requisites
+
+- [streamview](https://www.eventcatalog.dev/tools/streamview/docs/how-to/install-streamview), or Docker to run its image
+- The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [jq](https://jqlang.org) and [task](https://taskfile.dev)
+- Docker on macOS, where [AWS Emulator](https://github.com/aws/aws-emulator) has no native package. On Windows, use WSL
+- The [learn.streamview](https://github.com/hungovercoders/learn.streamview) repo cloned
+
+## Where streamview Sits
+
+streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command that prints JSON. EventBridge is not on that list. Its [limits page](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) says "There are no adapters for SNS, SQS, or EventBridge. streamview shows their icons if an event has that `broker` value."
+
+A bus has nothing to connect to anyway. It pushes events at targets and keeps no log to read back. So the bus gets one more target, a queue of its own, and a small script feeds that queue to streamview.
+
+![A publisher script sends beer orders to the beer-shop EventBridge bus. The bus delivers to your real consumers through their own rules, and a catch-all rule copies every event to an SQS queue called streamview-tap. The tap.sh script turns each event into a CloudEvent and streamview shows them in the browser, one lane per detail-type](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/eventbridge-tap.svg)
+
+## Open the Beer Shop
+
+Install streamview, then let the repo do the rest:
+
+```bash
+curl -fsSL https://github.com/event-catalog/streamview/releases/latest/download/install.sh | sh
+
+git clone https://github.com/hungovercoders/learn.streamview.git
+cd learn.streamview
+task
+```
+
+`task` starts AWS Emulator, creates the bus and the tap, and opens streamview on `localhost:4747`. The emulator answers the AWS APIs on a local port, so there is no account and no bill. On Linux and WSL the script downloads a pinned version and checks AWS's signature, and on macOS it runs the emulator in Docker.
+
+In a second terminal, start taking orders:
+
+```bash
+task publish
+```
+
+```text
+order 1 ord_00001_23719: 2 x Fubar, shipped
+order 2 ord_00002_29517: 1 x Hank, shipped
+order 3 ord_00003_29349: 1 x Stay Puft, shipped
+```
+
+Each order is an `OrderPlaced`, then a `PaymentTaken` or one time in ten a `PaymentFailed`, then an `OrderShipped`. Here are 40 of them arriving over a minute and a half, played back fast:
+
+<video autoplay loop muted playsinline controls>
+  <source src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/beer-orders-live.mp4" type="video/mp4">
+  <source src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/beer-orders-live.webm" type="video/webm">
+  <img src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/beer-orders-live.gif" alt="The streamview page filling with live events from the beer-shop bus on AWS Emulator. Four lanes, OrderPlaced, PaymentTaken, PaymentFailed and OrderShipped, each carry the EventBridge icon and gain a bar for every event. The PaymentFailed bars are red and one OrderPlaced bar is amber">
+</video>
+
+Each `detail-type` gets a lane of its own, and the failed payments are red without any setup.
+
+## Fit the Tap
+
+The tap is four AWS calls. They make a queue that exists only for streamview and a rule that matches every event on the bus, let that rule write to that queue, and set the queue as the rule's target. The rule works because an empty prefix matches every source:
+
+```bash
+aws events put-rule --name streamview-tap-all --event-bus-name beer-shop \
+  --event-pattern '{"source":[{"prefix":""}]}'
+```
+
+The queue is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
+
+<details>
+<summary>scripts/setup.sh</summary>
+
+```bash
+#!/usr/bin/env bash
+# Creates the event bus, a dedicated tap queue, and a catch-all rule that
+# copies every event on the bus into the tap queue for streamview.
+# Safe to run more than once.
+set -euo pipefail
+. "$(dirname "$0")/env.sh"
+
+if aws events describe-event-bus --name "$BUS" >/dev/null 2>&1; then
+  log "bus $BUS already exists"
+else
+  aws events create-event-bus --name "$BUS" >/dev/null
+  log "created bus $BUS"
+fi
+
+QURL=$(aws sqs create-queue --queue-name "$TAP_QUEUE" \
+  --attributes MessageRetentionPeriod=3600 --query QueueUrl --output text)
+QARN=$(aws sqs get-queue-attributes --queue-url "$QURL" \
+  --attribute-names QueueArn --query Attributes.QueueArn --output text)
+log "tap queue $QARN"
+
+# An empty prefix matches every source, so the rule copies every event on the bus.
+# Checked on AWS Emulator 1.0.545 and 1.0.1046: both deliver for it.
+RULE_ARN=$(aws events put-rule --name "$TAP_RULE" --event-bus-name "$BUS" \
+  --event-pattern '{"source":[{"prefix":""}]}' --query RuleArn --output text)
+log "rule $RULE_ARN"
+
+# Lets EventBridge write to the queue. Needed on real AWS and on AWS Emulator.
+POLICY=$(jq -nc --arg q "$QARN" --arg r "$RULE_ARN" '{
+  Version: "2012-10-17",
+  Statement: [{
+    Effect: "Allow",
+    Principal: { Service: "events.amazonaws.com" },
+    Action: "sqs:SendMessage",
+    Resource: $q,
+    Condition: { ArnEquals: { "aws:SourceArn": $r } }
+  }]
+}')
+aws sqs set-queue-attributes --queue-url "$QURL" \
+  --attributes "$(jq -nc --arg p "$POLICY" '{Policy: $p}')"
+
+aws events put-targets --rule "$TAP_RULE" --event-bus-name "$BUS" \
+  --targets "Id=streamview-tap,Arn=$QARN" >/dev/null
+log "done: every event on $BUS is copied to $TAP_QUEUE"
+```
+
+</details>
+
+## From Envelope to CloudEvent
+
+What lands in the queue is the EventBridge envelope, with the order tucked inside `detail`:
+
+```json
+{"version":"0","id":"18ee6c7f-6efa-fbad-0000-000000000001","detail-type":"OrderPlaced","source":"com.hungovercoders.orders","account":"000000000000","time":"2026-12-05T17:43:15Z","region":"us-east-1","resources":[],"detail":{"orderId":"ord_00001_23151","customerId":"drinker_00733","beer":"Clwb Tropica","cases":2,"total":76.0,"currency":"GBP"}}
+```
+
+streamview keeps every event as a [CloudEvent](https://www.eventcatalog.dev/tools/streamview/docs/reference/event-format). `scripts/tap.sh` long-polls the queue and uses jq to turn each envelope into one:
+
+- `type`, which names the lane, comes from `detail-type`.
+- `correlationid`, which joins one order across the lanes, comes from `detail.orderId`.
+- `data`, which streamview filters on and checks for a change of shape, is `detail`.
+- `broker` is `eventbridge`, which gives the lanes the EventBridge icon.
+
+Then it is one pipe, which `task view` runs for you:
+
+```bash
+scripts/tap.sh | streamview serve - --open
+```
+
+<details>
+<summary>scripts/tap.sh</summary>
+
+```bash
+#!/usr/bin/env bash
+# Reads the dedicated tap queue and prints one CloudEvent per line,
+# ready to pipe into `streamview serve -`.
+#
+# This queue exists only for streamview, so deleting what we read takes
+# nothing away from your real consumers. Never point this at a consumer's queue.
+#
+#   ./scripts/tap.sh | streamview serve - --open
+set -euo pipefail
+. "$(dirname "$0")/env.sh"
+
+QURL=$(tap_queue_url)
+log "tapping $QURL (bus $BUS)"
+
+# EventBridge envelope -> CloudEvent that streamview understands.
+# broker "eventbridge" gives the lane the EventBridge icon,
+# detail.orderId (or detail.correlationId) joins one order across lanes.
+TO_CLOUDEVENT='
+  .Messages[]?.Body | fromjson | {
+    specversion: "1.0",
+    id: .id,
+    source: .source,
+    type: .["detail-type"],
+    time: .time,
+    broker: "eventbridge",
+    channel: $bus,
+    correlationid: (.detail.orderId // .detail.correlationId // null),
+    data: .detail
+  } | with_entries(select(.value != null))'
+
+while true; do
+  if ! resp=$(aws sqs receive-message --queue-url "$QURL" \
+      --max-number-of-messages 10 --wait-time-seconds 10 --output json 2>/dev/null); then
+    log "receive failed, retrying"; sleep 2; continue
+  fi
+  [ -z "$resp" ] && continue
+
+  jq -c --arg bus "$BUS" "$TO_CLOUDEVENT" <<<"$resp"
+
+  entries=$(jq -c '[.Messages[]? | {Id: .MessageId, ReceiptHandle: .ReceiptHandle}]' <<<"$resp")
+  if [ "$entries" != "[]" ]; then
+    aws sqs delete-message-batch --queue-url "$QURL" --entries "$entries" >/dev/null
+  fi
+done
+```
+
+</details>
+
+## A Bad Release in Amber
+
+After 25 orders the publisher plays a bad release, and now and then sends `total` as text where it had been a number. Nothing reports it. The events still flow and the rate looks the same.
+
+streamview [learns the usual shape](https://www.eventcatalog.dev/tools/streamview/docs/explanation/flagged-events) of each lane from its first 20 events and flags what differs after that in amber. Click one and the panel says what changed:
+
+![The streamview page with one amber OrderPlaced event open. The panel is headed Shape drift and reads Differs from the usual shape of this type, total: usually number, sent as string. Below it a trace of 3 events over 3.0 seconds lists OrderPlaced, PaymentTaken one second later and OrderShipped three seconds later, joined across the lanes by a blue line. The JSON shows 3 cases of Clwb Tropica with a total of 114.00 in quotes](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/drift-and-trace.png)
+
+The panel reads "`total`: usually number, sent as string", on an order for three cases of Clwb Tropica. The same click traces the order. streamview joins every event with that `orderId`, here three of them over three seconds, with a blue line across the lanes.
+
+No schema is loaded for any of this, so amber means "this changed" and not "this is wrong". The step times are whole seconds because the `time` on the envelope has no fraction of a second.
+
+## The Lazy Tap
+
+The jq mapping looks like more work than it should need. streamview also reads plain JSON records, and it already knows `detail-type` and `time` as field names. So try feeding it raw envelopes with no mapping. With a few pulled off the queue into `raw.ndjson` (the [tutorial](https://github.com/hungovercoders/learn.streamview/blob/main/docs/1.eventbridge_streamview.md#the-lazy-tap) has the command), it is one line:
+
+```bash
+streamview serve raw.ndjson --db raw.db --port 4750 \
+  --correlation-field detail.orderId --icon eventbridge --open
+```
+
+```text
+raw.ndjson: end of input, 6 events accepted, 0 rejected
+```
+
+This batch held six envelopes and gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
+
+The cost is the amber flag. Each event's `data` is now the whole envelope, and streamview compares only the top-level fields of `data`. The envelope's top level never changes, so a `total` that turns to text inside `detail` goes unflagged. So the mapping in `tap.sh` stays.
+
+## Tidy Up
+
+```bash
+task down
+rm -f streamview.db*
+```
+
+`task down` stops the emulator, and the bus and queue go with it. streamview keeps its events in `streamview.db`, so delete that for a clean page next time.
+
+## Can streamview Do Serverless
+
+Yes, with a tap. The bus needs one rule and one queue, and neither touches a real consumer.
+
+streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue holds an hour.
+
+Everything above ran on AWS Emulator. The same scripts take `USE_REAL_AWS=1` and a bus name for a real account, and that run is still to do:
+
+```bash
+USE_REAL_AWS=1 BUS=my-bus ./scripts/setup.sh
+USE_REAL_AWS=1 BUS=my-bus ./scripts/tap.sh | streamview serve - --open
+```
+
+## Next Steps
+
+streamview is built to take more adapters. Its [design page](https://www.eventcatalog.dev/tools/streamview/docs/explanation/how-streamview-works) says the server knows nothing about any broker and only reads lines of JSON, and each adapter is a small separate program that prints them. The RabbitMQ adapter already works the way this tap does, with a queue of its own that takes nothing from your consumers. The EventBridge icon is in the page waiting.
+
+So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether a guide or a full `streamview eventbridge` command would be wanted. A [prototype of that adapter](https://github.com/hungovercoders/learn.streamview/tree/main/adapters/eventbridge) is already in the repo and runs against the emulator. The run against a real account comes before the issue.
+
+Well done on tapping your first bus, fellow hungovercoder. The longer version, one AWS command at a time, is in the repo at [github.com/hungovercoders/learn.streamview](https://github.com/hungovercoders/learn.streamview), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders).
+
+## Sources and Further Reading
+
+- The [streamview documentation](https://www.eventcatalog.dev/tools/streamview/docs), its [event format](https://www.eventcatalog.dev/tools/streamview/docs/reference/event-format), its [limits](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) and how it [flags events](https://www.eventcatalog.dev/tools/streamview/docs/explanation/flagged-events). The same pages are in the program as `streamview docs`.
+- [streamview on GitHub](https://github.com/event-catalog/streamview), with Kafka, NATS and RabbitMQ example systems.
+- [EventCatalog](https://www.eventcatalog.dev), the documentation tool for event-driven systems from the same team.
+- The [AWS Emulator](https://github.com/aws/aws-emulator) repo and its [user guide](https://docs.aws.amazon.com/emulator/latest/userguide/).
+- [Amazon EventBridge event patterns](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html), for rules narrower than a catch-all.
+- [learn.streamview](https://github.com/hungovercoders/learn.streamview), with the [do-it-by-hand tutorial](https://github.com/hungovercoders/learn.streamview/blob/main/docs/1.eventbridge_streamview.md).
