@@ -29,7 +29,7 @@ Read on fellow hungovercoder.
 
 ## Where streamview Sits
 
-streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command that prints JSON. EventBridge is not on that list. Its [limits page](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) says so in as many words: "There are no adapters for SNS, SQS, or EventBridge. streamview shows their icons if an event has that `broker` value."
+streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command that prints JSON. EventBridge is not on that list. Its [limits page](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) says "There are no adapters for SNS, SQS, or EventBridge. streamview shows their icons if an event has that `broker` value."
 
 A bus has nothing to connect to anyway. It pushes events at targets and keeps no log to read back. So the bus gets one more target, a queue of its own, and a small script feeds that queue to streamview.
 
@@ -69,18 +69,18 @@ Each order is an `OrderPlaced`, then a `PaymentTaken` or one time in ten a `Paym
   <img src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/beer-orders-live.gif" alt="The streamview page filling with live events from the beer-shop bus on AWS Emulator. Four lanes, OrderPlaced, PaymentTaken, PaymentFailed and OrderShipped, each carry the EventBridge icon and gain a bar for every event. The PaymentFailed bars are red and one OrderPlaced bar is amber">
 </video>
 
-That is an EventBridge bus on one live timeline, with a lane for each `detail-type` and the failed payments already in red.
+Each `detail-type` gets a lane of its own, and the failed payments are red without any setup.
 
 ## Fit the Tap
 
-The tap is four AWS calls. A queue that exists only for streamview, a rule that matches every event on the bus, permission for that rule to write to that queue, and the queue as the rule's target. The rule is the interesting line, because an empty prefix matches every source:
+The tap is four AWS calls. They make a queue that exists only for streamview and a rule that matches every event on the bus, let that rule write to that queue, and set the queue as the rule's target. The rule works because an empty prefix matches every source:
 
 ```bash
 aws events put-rule --name streamview-tap-all --event-bus-name beer-shop \
   --event-pattern '{"source":[{"prefix":""}]}'
 ```
 
-The queue being separate is the point. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
+The queue is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
 
 <details>
 <summary>scripts/setup.sh</summary>
@@ -208,19 +208,19 @@ done
 
 ## A Bad Release in Amber
 
-After 25 orders the publisher plays a bad release, and now and then sends `total` as text where it had been a number. Nothing downstream shouts about that. The events still flow and the rate looks the same.
+After 25 orders the publisher plays a bad release, and now and then sends `total` as text where it had been a number. Nothing reports it. The events still flow and the rate looks the same.
 
 streamview [learns the usual shape](https://www.eventcatalog.dev/tools/streamview/docs/explanation/flagged-events) of each lane from its first 20 events and flags what differs after that in amber. Click one and the panel says what changed:
 
 ![The streamview page with one amber OrderPlaced event open. The panel is headed Shape drift and reads Differs from the usual shape of this type, total: usually number, sent as string. Below it a trace of 3 events over 3.0 seconds lists OrderPlaced, PaymentTaken one second later and OrderShipped three seconds later, joined across the lanes by a blue line. The JSON shows 3 cases of Clwb Tropica with a total of 114.00 in quotes](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/drift-and-trace.png)
 
-"`total`: usually number, sent as string", on an order for three cases of Clwb Tropica. The same click traces the order. streamview joins every event with that `orderId`, here three of them over three seconds, with a blue line across the lanes.
+The panel reads "`total`: usually number, sent as string", on an order for three cases of Clwb Tropica. The same click traces the order. streamview joins every event with that `orderId`, here three of them over three seconds, with a blue line across the lanes.
 
 No schema is loaded for any of this, so amber means "this changed" and not "this is wrong". The step times are whole seconds because the `time` on the envelope has no fraction of a second.
 
 ## The Lazy Tap
 
-The jq mapping looks like more work than it should need. streamview also reads plain JSON records, and it already knows `detail-type` and `time` as field names. So the obvious thing to try is feeding it raw envelopes with no mapping at all. With a few pulled off the queue into `raw.ndjson` (the [tutorial](https://github.com/hungovercoders/learn.streamview/blob/main/docs/1.eventbridge_streamview.md#the-lazy-tap) has the command), it is one line:
+The jq mapping looks like more work than it should need. streamview also reads plain JSON records, and it already knows `detail-type` and `time` as field names. So try feeding it raw envelopes with no mapping. With a few pulled off the queue into `raw.ndjson` (the [tutorial](https://github.com/hungovercoders/learn.streamview/blob/main/docs/1.eventbridge_streamview.md#the-lazy-tap) has the command), it is one line:
 
 ```bash
 streamview serve raw.ndjson --db raw.db --port 4750 \
@@ -231,15 +231,15 @@ streamview serve raw.ndjson --db raw.db --port 4750 \
 raw.ndjson: end of input, 6 events accepted, 0 rejected
 ```
 
-It works. This batch held six envelopes, and they gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
+This batch held six envelopes and gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
 
-What it costs is the amber. Each event's `data` is now the whole envelope, and streamview compares only the top-level fields of `data`. The envelope's top level never changes, so a `total` that turns to text inside `detail` goes unflagged. The mapping stays.
+The cost is the amber flag. Each event's `data` is now the whole envelope, and streamview compares only the top-level fields of `data`. The envelope's top level never changes, so a `total` that turns to text inside `detail` goes unflagged. So the mapping in `tap.sh` stays.
 
 ## Can streamview Do Serverless
 
-Yes, with a tap. The bus needs one rule and one queue, and neither touches a real consumer. That is about as small as an addition to a serverless setup gets.
+Yes, with a tap. The bus needs one rule and one queue, and neither touches a real consumer.
 
-streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking, which suits a debugging tool. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue holds an hour.
+streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue holds an hour.
 
 Everything above ran on AWS Emulator. The same scripts take `USE_REAL_AWS=1` and a bus name for a real account, and that run is still to do:
 
@@ -247,8 +247,6 @@ Everything above ran on AWS Emulator. The same scripts take `USE_REAL_AWS=1` and
 USE_REAL_AWS=1 BUS=my-bus ./scripts/setup.sh
 USE_REAL_AWS=1 BUS=my-bus ./scripts/tap.sh | streamview serve - --open
 ```
-
-EventCatalog documents what your events should look like. streamview shows what they look like right now.
 
 ## Tidy Up
 
