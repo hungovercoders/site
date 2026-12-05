@@ -235,6 +235,15 @@ This batch held six envelopes and gave six events, in lanes named after their `d
 
 The cost is the amber flag. Each event's `data` is now the whole envelope, and streamview compares only the top-level fields of `data`. The envelope's top level never changes, so a `total` that turns to text inside `detail` goes unflagged. So the mapping in `tap.sh` stays.
 
+## Tidy Up
+
+```bash
+task down
+rm -f streamview.db*
+```
+
+`task down` stops the emulator, and the bus and queue go with it. streamview keeps its events in `streamview.db`, so delete that for a clean page next time.
+
 ## Can streamview Do Serverless
 
 Yes, with a tap. The bus needs one rule and one queue, and neither touches a real consumer.
@@ -248,14 +257,11 @@ USE_REAL_AWS=1 BUS=my-bus ./scripts/setup.sh
 USE_REAL_AWS=1 BUS=my-bus ./scripts/tap.sh | streamview serve - --open
 ```
 
-## Tidy Up
+## Next Steps
 
-```bash
-task down
-rm -f streamview.db*
-```
+streamview is built to take more adapters. Its [design page](https://www.eventcatalog.dev/tools/streamview/docs/explanation/how-streamview-works) says the server knows nothing about any broker and only reads lines of JSON, and each adapter is a small separate program that prints them. The RabbitMQ adapter already works the way this tap does, with a queue of its own that takes nothing from your consumers. The EventBridge icon is in the page waiting.
 
-`task down` stops the emulator, and the bus and queue go with it. streamview keeps its events in `streamview.db`, so delete that for a clean page next time.
+So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether a guide or a full `streamview eventbridge` command would be wanted. The run against a real account comes before that.
 
 Well done on tapping your first bus, fellow hungovercoder. The longer version, one AWS command at a time, is in the repo at [github.com/hungovercoders/learn.streamview](https://github.com/hungovercoders/learn.streamview), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders).
 
