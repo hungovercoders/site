@@ -24,7 +24,7 @@ Read on fellow hungovercoder.
 
 - [streamview](https://www.eventcatalog.dev/tools/streamview/docs/how-to/install-streamview), or Docker to run its image
 - The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [jq](https://jqlang.org) and [task](https://taskfile.dev)
-- Docker on macOS and Windows, where [AWS Emulator](https://github.com/aws/aws-emulator) has no native package
+- Docker on macOS, where [AWS Emulator](https://github.com/aws/aws-emulator) has no native package. On Windows, use WSL
 - The [learn.streamview](https://github.com/hungovercoders/learn.streamview) repo cloned
 
 ## Where streamview Sits
@@ -47,7 +47,7 @@ cd learn.streamview
 task
 ```
 
-`task` starts AWS Emulator, creates the bus and the tap, and opens streamview on `localhost:4747`. The emulator answers the AWS APIs on a local port, so there is no account and no bill. On Linux and WSL the script downloads a pinned version and checks AWS's signature, and on macOS and Windows it runs the emulator in Docker.
+`task` starts AWS Emulator, creates the bus and the tap, and opens streamview on `localhost:4747`. The emulator answers the AWS APIs on a local port, so there is no account and no bill. On Linux and WSL the script downloads a pinned version and checks AWS's signature, and on macOS it runs the emulator in Docker.
 
 In a second terminal, start taking orders:
 
@@ -107,6 +107,7 @@ QARN=$(aws sqs get-queue-attributes --queue-url "$QURL" \
 log "tap queue $QARN"
 
 # An empty prefix matches every source, so the rule copies every event on the bus.
+# Checked on AWS Emulator 1.0.545 and 1.0.1046: both deliver for it.
 RULE_ARN=$(aws events put-rule --name "$TAP_RULE" --event-bus-name "$BUS" \
   --event-pattern '{"source":[{"prefix":""}]}' --query RuleArn --output text)
 log "rule $RULE_ARN"
@@ -230,7 +231,7 @@ streamview serve raw.ndjson --db raw.db --port 4750 \
 raw.ndjson: end of input, 6 events accepted, 0 rejected
 ```
 
-It works. Six envelopes gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
+It works. This batch held six envelopes, and they gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
 
 What it costs is the amber. Each event's `data` is now the whole envelope, and streamview compares only the top-level fields of `data`. The envelope's top level never changes, so a `total` that turns to text inside `detail` goes unflagged. The mapping stays.
 
