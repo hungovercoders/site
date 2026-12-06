@@ -12,7 +12,7 @@ image:
   path: /assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/link.png
 ---
 
-streamview is the new live event timeline from the EventCatalog team, whose tooling I love, and my goal was to understand if I could use it on a serverless setup with Amazon EventBridge.
+streamview is the new live event timeline from the EventCatalog team, whose tooling I love, and my goal was to understand if I could use it on a serverless setup with Amazon EventBridge. I was at the mercy of a two night out hangover, and a new tool from EventCatalog brightened up my day.
 
 [EventCatalog](https://www.eventcatalog.dev) documents the events of a system, and I [deployed it to Azure Static Web Apps](/blog/2024-12-13-deploy-event-catalog-on-azure-static-web-apps/) back in 2024. [streamview](https://www.eventcatalog.dev/tools/streamview) comes from the same company and does a different job. It shows the events as they happen.
 
@@ -300,6 +300,8 @@ rm -f streamview.db*
 Yes, with a tap. Each bus needs one rule and one queue, and neither touches a real consumer.
 
 streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue holds an hour.
+
+I'd use it as is. My preference would be not to have to deploy a queue. But I happen to be using EventBridge at the moment because it is low maintenance and cheap, so a queue for streamview is a small price.
 
 Everything above ran on AWS Emulator. The same scripts take `USE_REAL_AWS=1` and a bus name for a real account, and that run is still to do:
 
