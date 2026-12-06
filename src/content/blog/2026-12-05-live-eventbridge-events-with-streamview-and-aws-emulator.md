@@ -244,9 +244,40 @@ rm -f streamview.db*
 
 `task down` stops the emulator, and the bus and queue go with it. streamview keeps its events in `streamview.db`, so delete that for a clean page next time.
 
+## A Bus per Domain
+
+One bus is the simple case. I have used a bus per domain, so the next question is whether orders, payments and shipping on three buses can still share one page.
+
+They can. streamview's [event format](https://www.eventcatalog.dev/tools/streamview/docs/reference/event-format) says events with the same `type`, `broker` and `channel` share a lane, and `channel` is the name of the topic, queue or bus. So each bus keeps its own lanes. The trace goes by `correlationid` and not by bus, so one order still joins up across all three.
+
+`tap.sh` reads one bus. The repo also has a [prototype adapter](https://github.com/hungovercoders/learn.streamview/tree/main/adapters/eventbridge) in Node.js, in the shape of the ones that ship with streamview, and it takes a list. It fits a rule and a queue of its own to each bus, and removes them when it stops:
+
+```bash
+BUS=orders,payments,shipping ./scripts/adapter.sh | streamview serve - --open
+BUS_PER_DOMAIN=1 COUNT=8 DRIFT=0 ./scripts/publish.sh    # in a second terminal
+```
+
+```text
+[eventbridge] reading the bus orders through the rule and the queue streamview-tap-783e3941
+[eventbridge] reading the bus shipping through the rule and the queue streamview-tap-5384b657
+[eventbridge] reading the bus payments through the rule and the queue streamview-tap-49e68a76
+```
+
+Eight orders put 24 events on the three buses, and streamview's `/api/stats` counted 24 received, 24 stored and none rejected. One order, as the adapter printed it, with the bus first:
+
+```text
+orders    OrderPlaced   2026-12-05T20:00:37.910Z
+payments  PaymentTaken  2026-12-05T20:00:38.615Z
+shipping  OrderShipped  2026-12-05T20:00:39.352Z
+```
+
+The times have milliseconds here. The adapter uses the moment SQS records the event arriving in the queue, where `tap.sh` has only the envelope's whole seconds.
+
+The buses must be in one account and one Region. A bus per domain with an account per domain needs an adapter for each account, and that is not tried.
+
 ## Can streamview Do Serverless
 
-Yes, with a tap. The bus needs one rule and one queue, and neither touches a real consumer.
+Yes, with a tap. Each bus needs one rule and one queue, and neither touches a real consumer.
 
 streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue holds an hour.
 
@@ -261,7 +292,7 @@ USE_REAL_AWS=1 BUS=my-bus ./scripts/tap.sh | streamview serve - --open
 
 streamview is built to take more adapters. Its [design page](https://www.eventcatalog.dev/tools/streamview/docs/explanation/how-streamview-works) says the server knows nothing about any broker and only reads lines of JSON, and each adapter is a small separate program that prints them. The RabbitMQ adapter already works the way this tap does, with a queue of its own that takes nothing from your consumers. The EventBridge icon is in the page waiting.
 
-So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether a guide or a full `streamview eventbridge` command would be wanted. A [prototype of that adapter](https://github.com/hungovercoders/learn.streamview/tree/main/adapters/eventbridge) is already in the repo and runs against the emulator. The run against a real account comes before the issue.
+So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether a guide or a full `streamview eventbridge` command would be wanted. The prototype adapter above is a start on the second, and it has only run against the emulator. The run against a real account comes before the issue.
 
 Well done on tapping your first bus, fellow hungovercoder. The longer version, one AWS command at a time, is in the repo at [github.com/hungovercoders/learn.streamview](https://github.com/hungovercoders/learn.streamview), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders).
 
