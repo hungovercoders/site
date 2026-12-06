@@ -220,7 +220,7 @@ No schema is loaded for any of this, so amber means "this changed" and not "this
 
 ## The Lazy Tap
 
-`tap.sh` spends most of its lines on jq, turning each EventBridge envelope into a CloudEvent. Is that step needed? streamview also reads plain JSON records, and it already knows `detail-type` and `time` as field names. So the lazy tap skips the jq and hands streamview the envelopes as they come off the queue.
+`tap.sh` spends most of its lines on jq, turning each EventBridge envelope into a CloudEvent. That step may not be needed. streamview also reads plain JSON records, and it already knows `detail-type` and `time` as field names. So the lazy tap skips the jq and hands streamview the envelopes as they come off the queue.
 
 With a few of them saved in `raw.ndjson` (the [tutorial](https://github.com/hungovercoders/learn.streamview/blob/main/docs/1.eventbridge_streamview.md#the-lazy-tap) has the command), it is one line:
 
@@ -233,7 +233,7 @@ streamview serve raw.ndjson --db raw.db --port 4750 \
 raw.ndjson: end of input, 6 events accepted, 0 rejected
 ```
 
-It works. Six envelopes gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
+Six envelopes gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`. So it works.
 
 What it loses is the amber flag. streamview checks the shape of `data`, and only its top level. The two taps put different things there:
 
@@ -246,24 +246,18 @@ With `tap.sh` the order's fields are the top level, so a `total` that turns to t
 
 So the lazy tap is fine for a quick look at what is on a bus, and the jq in `tap.sh` stays for catching a change of shape.
 
-## Tidy Up
-
-```bash
-task down
-rm -f streamview.db*
-```
-
-`task down` stops the emulator, and the bus and queue go with it. streamview keeps its events in `streamview.db`, so delete that for a clean page next time.
-
 ## A Bus per Domain
 
 One bus is the simple case. I have used a bus per domain, so the next question is whether orders, payments and shipping on three buses can still share one page.
 
 They can. streamview's [event format](https://www.eventcatalog.dev/tools/streamview/docs/reference/event-format) says events with the same `type`, `broker` and `channel` share a lane, and `channel` is the name of the topic, queue or bus. So each bus keeps its own lanes. The trace goes by `correlationid` and not by bus, so one order still joins up across all three.
 
-`tap.sh` reads one bus. The repo also has a [prototype adapter](https://github.com/hungovercoders/learn.streamview/tree/main/adapters/eventbridge) in Node.js, in the shape of the ones that ship with streamview, and it takes a list. It fits a rule and a queue of its own to each bus, and removes them when it stops:
+`tap.sh` reads one bus. The repo also has a [prototype adapter](https://github.com/hungovercoders/learn.streamview/tree/main/adapters/eventbridge) in Node.js, in the shape of the ones that ship with streamview, and it takes a list. It fits a rule and a queue of its own to each bus, and removes them when it stops.
+
+This part needs Node.js. Leave the emulator running, stop `task view` and `task publish` with Ctrl-C, and delete `streamview.db` so the page starts empty:
 
 ```bash
+rm -f streamview.db*
 BUS=orders,payments,shipping ./scripts/adapter.sh | streamview serve - --open
 BUS_PER_DOMAIN=1 COUNT=12 DRIFT=0 ./scripts/publish.sh    # in a second terminal
 ```
@@ -290,7 +284,18 @@ The times have milliseconds here. The adapter uses the moment SQS records the ev
 
 The buses must be in one account and one Region. A bus per domain with an account per domain needs an adapter for each account, and that is not tried.
 
-## Can streamview Do Serverless
+## Tidy Up
+
+Stop the adapter with Ctrl-C, so it removes its rules and queues, then:
+
+```bash
+task down
+rm -f streamview.db*
+```
+
+`task down` stops the emulator, and the buses and queues go with it. streamview keeps its events in `streamview.db`, so delete that for a clean page next time.
+
+## The Serverless Answer
 
 Yes, with a tap. Each bus needs one rule and one queue, and neither touches a real consumer.
 
