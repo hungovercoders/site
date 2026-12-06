@@ -220,7 +220,9 @@ No schema is loaded for any of this, so amber means "this changed" and not "this
 
 ## The Lazy Tap
 
-The jq mapping looks like more work than it should need. streamview also reads plain JSON records, and it already knows `detail-type` and `time` as field names. So try feeding it raw envelopes with no mapping. With a few pulled off the queue into `raw.ndjson` (the [tutorial](https://github.com/hungovercoders/learn.streamview/blob/main/docs/1.eventbridge_streamview.md#the-lazy-tap) has the command), it is one line:
+`tap.sh` spends most of its lines on jq, turning each EventBridge envelope into a CloudEvent. Is that step needed? streamview also reads plain JSON records, and it already knows `detail-type` and `time` as field names. So the lazy tap skips the jq and hands streamview the envelopes as they come off the queue.
+
+With a few of them saved in `raw.ndjson` (the [tutorial](https://github.com/hungovercoders/learn.streamview/blob/main/docs/1.eventbridge_streamview.md#the-lazy-tap) has the command), it is one line:
 
 ```bash
 streamview serve raw.ndjson --db raw.db --port 4750 \
@@ -231,9 +233,18 @@ streamview serve raw.ndjson --db raw.db --port 4750 \
 raw.ndjson: end of input, 6 events accepted, 0 rejected
 ```
 
-This batch held six envelopes and gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
+It works. Six envelopes gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`.
 
-The cost is the amber flag. Each event's `data` is now the whole envelope, and streamview compares only the top-level fields of `data`. The envelope's top level never changes, so a `total` that turns to text inside `detail` goes unflagged. So the mapping in `tap.sh` stays.
+What it loses is the amber flag. streamview checks the shape of `data`, and only its top level. The two taps put different things there:
+
+```text
+tap.sh      data = { orderId, customerId, beer, cases, total, currency }
+lazy tap    data = { id, source, detail-type, time, detail: { orderId, ..., total } }
+```
+
+With `tap.sh` the order's fields are the top level, so a `total` that turns to text is seen. With the lazy tap the top level is the envelope, which is the same on every event, and `total` sits one level down inside `detail` where streamview does not look. The bad release goes unflagged.
+
+So the lazy tap is fine for a quick look at what is on a bus, and the jq in `tap.sh` stays for catching a change of shape.
 
 ## Tidy Up
 
