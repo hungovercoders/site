@@ -254,21 +254,25 @@ They can. streamview's [event format](https://www.eventcatalog.dev/tools/streamv
 
 ```bash
 BUS=orders,payments,shipping ./scripts/adapter.sh | streamview serve - --open
-BUS_PER_DOMAIN=1 COUNT=8 DRIFT=0 ./scripts/publish.sh    # in a second terminal
+BUS_PER_DOMAIN=1 COUNT=12 DRIFT=0 ./scripts/publish.sh    # in a second terminal
 ```
 
 ```text
-[eventbridge] reading the bus orders through the rule and the queue streamview-tap-783e3941
-[eventbridge] reading the bus shipping through the rule and the queue streamview-tap-5384b657
-[eventbridge] reading the bus payments through the rule and the queue streamview-tap-49e68a76
+[eventbridge] reading the bus shipping through the rule and the queue streamview-tap-7431215c
+[eventbridge] reading the bus payments through the rule and the queue streamview-tap-c5e702ef
+[eventbridge] reading the bus orders through the rule and the queue streamview-tap-42a50f89
 ```
 
-Eight orders put 24 events on the three buses, and streamview's `/api/stats` counted 24 received, 24 stored and none rejected. One order, as the adapter printed it, with the bus first:
+Twelve orders put 36 events on the three buses, and streamview's `/api/stats` counted 36 received, 36 stored and none rejected. Click an order and the panel names its bus, and the blue line crosses all three:
+
+![The streamview page with three lanes, OrderPlaced, PaymentTaken and OrderShipped, each holding 12 events. One OrderPlaced event is open. The panel reads EventBridge bus, orders, and a trace of 3 events over 2.1 seconds lists OrderPlaced, PaymentTaken 1.1 seconds later and OrderShipped 2.1 seconds later, joined across the three lanes by a blue line](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/three-buses-one-trace.png)
+
+The lanes carry no bus name here, because each type lives on one bus. streamview [adds the channel to a lane's name](https://www.eventcatalog.dev/tools/streamview/docs/reference/the-page) only when two lanes share a name. The same order, as the adapter printed it, with the bus first:
 
 ```text
-orders    OrderPlaced   2026-12-05T20:00:37.910Z
-payments  PaymentTaken  2026-12-05T20:00:38.615Z
-shipping  OrderShipped  2026-12-05T20:00:39.352Z
+orders    OrderPlaced   2026-12-06T09:55:16.701Z
+payments  PaymentTaken  2026-12-06T09:55:17.789Z
+shipping  OrderShipped  2026-12-06T09:55:18.759Z
 ```
 
 The times have milliseconds here. The adapter uses the moment SQS records the event arriving in the queue, where `tap.sh` has only the envelope's whole seconds.
