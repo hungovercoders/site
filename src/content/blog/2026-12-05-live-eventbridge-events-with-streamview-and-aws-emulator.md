@@ -12,7 +12,7 @@ image:
   path: /assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/link.png
 ---
 
-streamview is the new live event timeline from the EventCatalog team, whose tooling I love, and my goal was to understand if I could use it on a serverless setup with Amazon EventBridge. I was at the mercy of a two night out hangover, and a new tool from EventCatalog brightened up my day.
+streamview is the new live event timeline from the EventCatalog team, whose tooling I love, and my goal was to understand if I could use it on a serverless setup with Amazon EventBridge. I was at the mercy of a two night out hangover, from a work Christmas do and a mates get together the following day. Over Slack I had been described as a cartoon drunk and a light bulb thief at the Christmas do, and luckily that was the worst of the missing memories that were filled in. A new tool from EventCatalog brightened up my day.
 
 [EventCatalog](https://www.eventcatalog.dev) documents the events of a system, and I [deployed it to Azure Static Web Apps](/blog/2024-12-13-deploy-event-catalog-on-azure-static-web-apps/) back in 2024. [streamview](https://www.eventcatalog.dev/tools/streamview) comes from the same company and does a different job. It shows the events as they happen.
 
