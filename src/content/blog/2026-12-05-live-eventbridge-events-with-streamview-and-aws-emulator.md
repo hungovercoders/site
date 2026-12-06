@@ -80,7 +80,7 @@ aws events put-rule --name streamview-tap-all --event-bus-name beer-shop \
   --event-pattern '{"source":[{"prefix":""}]}'
 ```
 
-The queue is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
+I'll be honest, my preference would be not to have to deploy a queue at all. If there has to be one, it is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
 
 <details>
 <summary>scripts/setup.sh</summary>
@@ -301,7 +301,7 @@ Yes, with a tap. Each bus needs one rule and one queue, and neither touches a re
 
 streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue holds an hour.
 
-I'd use it as is. My preference would be not to have to deploy a queue. But I happen to be using EventBridge at the moment because it is low maintenance and cheap, so a queue for streamview is a small price.
+I'd use it as is, queue and all. I happen to be using EventBridge at the moment because it is low maintenance and cheap, so a queue for streamview is a small price.
 
 Everything above ran on AWS Emulator. The same scripts take `USE_REAL_AWS=1` and a bus name for a real account, and that run is still to do:
 
