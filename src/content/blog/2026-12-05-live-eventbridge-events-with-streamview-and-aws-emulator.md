@@ -2,7 +2,7 @@
 title: Live EventBridge Events with streamview and AWS Emulator
 date: 2026-12-05
 author: dataGriff
-description: Tapping an Amazon EventBridge bus into streamview, the live event timeline from the EventCatalog team, with a made-up craft beer shop running on AWS Emulator and no AWS account in sight
+description: Tapping an Amazon EventBridge bus into streamview, the live event timeline from the EventCatalog team, with a night at a made-up craft beer bar running on AWS Emulator and no AWS account in sight
 tags:
   - EventCatalog
   - streamview
@@ -16,7 +16,7 @@ streamview is the new live event timeline from the EventCatalog team, whose tool
 
 [EventCatalog](https://www.eventcatalog.dev) documents the events of a system, and I [deployed it to Azure Static Web Apps](/blog/2024-12-13-deploy-event-catalog-on-azure-static-web-apps/) back in 2024. [streamview](https://www.eventcatalog.dev/tools/streamview) comes from the same company and does a different job. It shows the events as they happen.
 
-This post puts a made-up shop selling [Tiny Rebel](https://www.tinyrebel.co.uk/) beer onto an EventBridge bus, taps that bus into streamview, and answers the serverless question. It is a route through the tools and not the reference for them. The [streamview docs](https://www.eventcatalog.dev/tools/streamview/docs) are the source, and the longer do-it-by-hand version lives in the [learn.streamview](https://github.com/hungovercoders/learn.streamview) repo.
+This post puts a night at a made-up bar pouring [Tiny Rebel](https://www.tinyrebel.co.uk/) beer onto an EventBridge bus, taps that bus into streamview, and answers the serverless question. It is a route through the tools and not the reference for them. The [streamview docs](https://www.eventcatalog.dev/tools/streamview/docs) are the source, and the longer do-it-by-hand version lives in the [learn.streamview](https://github.com/hungovercoders/learn.streamview) repo.
 
 Read on fellow hungovercoder.
 
@@ -33,9 +33,9 @@ streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command
 
 A bus has nothing to connect to anyway. It pushes events at targets and keeps no log to read back. So the bus gets one more target, a queue of its own, and a small script feeds that queue to streamview.
 
-![A publisher script sends beer orders to the beer-shop EventBridge bus. The bus delivers to your real consumers through their own rules, and a catch-all rule copies every event to an SQS queue called streamview-tap. The tap.sh script turns each event into a CloudEvent and streamview shows them in the browser, one lane per detail-type](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/eventbridge-tap.svg)
+![A publisher script sends rounds of beer to the taproom EventBridge bus. The bus delivers to your real consumers through their own rules, and a catch-all rule copies every event to an SQS queue called streamview-tap. The tap.sh script turns each event into a CloudEvent and streamview shows them in the browser, one lane per detail-type](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/eventbridge-tap.svg)
 
-## Open the Beer Shop
+## Open the Bar
 
 Install streamview, then let the repo do the rest:
 
@@ -49,34 +49,34 @@ task
 
 `task` starts AWS Emulator, creates the bus and the tap, and opens streamview on `localhost:4747`. The emulator answers the AWS APIs on a local port, so there is no account and no bill. On Linux and WSL the script downloads a pinned version and checks AWS's signature, and on macOS it runs the emulator in Docker.
 
-In a second terminal, start taking orders:
+In a second terminal, start serving:
 
 ```bash
 task publish
 ```
 
 ```text
-order 1 ord_00001_23719: 2 x Fubar, shipped
-order 2 ord_00002_29517: 1 x Hank, shipped
-order 3 ord_00003_29349: 1 x Stay Puft, shipped
+round 1 rnd_00001_19476: 2 x Clwb Tropica, drunk
+round 2 rnd_00002_2632: 1 x Cwtch, drunk
+round 3 rnd_00003_10431: 3 x Easy Livin, drunk
 ```
 
-Each order is an `OrderPlaced`, then a `PaymentTaken` or one time in ten a `PaymentFailed`, then an `OrderShipped`. Here are 40 of them arriving over a minute and a half, played back fast:
+Each round is a `BeerBought`, then a `BeerPoured`, then a `BeerDrunk` or one time in ten a `BeerSpilled`. One round in ten never starts, because the till sends a `CardDeclined`. Here are 40 of them arriving in a little under two minutes, played back fast:
 
 <video autoplay loop muted playsinline controls>
-  <source src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/beer-orders-live.mp4" type="video/mp4">
-  <source src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/beer-orders-live.webm" type="video/webm">
-  <img src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/beer-orders-live.gif" alt="The streamview page filling with live events from the beer-shop bus on AWS Emulator. Four lanes, OrderPlaced, PaymentTaken, PaymentFailed and OrderShipped, each carry the EventBridge icon and gain a bar for every event. The PaymentFailed bars are red and one OrderPlaced bar is amber">
+  <source src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/bar-night-live.mp4" type="video/mp4">
+  <source src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/bar-night-live.webm" type="video/webm">
+  <img src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/bar-night-live.gif" alt="The streamview page filling with live events from the taproom bus on AWS Emulator. Five lanes, BeerBought, BeerPoured, BeerDrunk, BeerSpilled and CardDeclined, each carry the EventBridge icon and gain a bar for every event. The CardDeclined bars are red and one BeerBought bar is amber">
 </video>
 
-Each `detail-type` gets a lane of its own, and the failed payments are red without any setup.
+Each `detail-type` gets a lane of its own, and the declined cards are red without any setup. A spilled pint stays white. streamview [picks red from the name](https://www.eventcatalog.dev/tools/streamview/docs/reference/the-page), on words such as failed, declined and error, and spilled is not one of them.
 
 ## Fit the Tap
 
 The tap is four AWS calls. They make a queue that exists only for streamview and a rule that matches every event on the bus, let that rule write to that queue, and set the queue as the rule's target. The rule works because an empty prefix matches every source:
 
 ```bash
-aws events put-rule --name streamview-tap-all --event-bus-name beer-shop \
+aws events put-rule --name streamview-tap-all --event-bus-name taproom \
   --event-pattern '{"source":[{"prefix":""}]}'
 ```
 
@@ -135,16 +135,16 @@ log "done: every event on $BUS is copied to $TAP_QUEUE"
 
 ## From Envelope to CloudEvent
 
-What lands in the queue is the EventBridge envelope, with the order tucked inside `detail`:
+What lands in the queue is the EventBridge envelope, with the round tucked inside `detail`:
 
 ```json
-{"version":"0","id":"18ee6c7f-6efa-fbad-0000-000000000001","detail-type":"OrderPlaced","source":"com.hungovercoders.orders","account":"000000000000","time":"2026-12-05T17:43:15Z","region":"us-east-1","resources":[],"detail":{"orderId":"ord_00001_23151","customerId":"drinker_00733","beer":"Clwb Tropica","cases":2,"total":76.0,"currency":"GBP"}}
+{"version":"0","id":"18ef0889-03fa-1799-0000-0000000000e9","detail-type":"BeerBought","source":"com.hungovercoders.till","account":"000000000000","time":"2026-12-07T17:22:40Z","region":"us-east-1","resources":[],"detail":{"roundId":"rnd_00001_32037","drinkerId":"drinker_00065","beer":"Stay Puft","pints":4,"price":24.4,"currency":"GBP"}}
 ```
 
 streamview keeps every event as a [CloudEvent](https://www.eventcatalog.dev/tools/streamview/docs/reference/event-format). `scripts/tap.sh` long-polls the queue and uses jq to turn each envelope into one:
 
 - `type`, which names the lane, comes from `detail-type`.
-- `correlationid`, which joins one order across the lanes, comes from `detail.orderId`.
+- `correlationid`, which joins one round across the lanes, comes from `detail.roundId`.
 - `data`, which streamview filters on and checks for a change of shape, is `detail`.
 - `broker` is `eventbridge`, which gives the lanes the EventBridge icon.
 
@@ -174,7 +174,7 @@ log "tapping $QURL (bus $BUS)"
 
 # EventBridge envelope -> CloudEvent that streamview understands.
 # broker "eventbridge" gives the lane the EventBridge icon,
-# detail.orderId (or detail.correlationId) joins one order across lanes.
+# detail.roundId (or detail.correlationId) joins one round across lanes.
 TO_CLOUDEVENT='
   .Messages[]?.Body | fromjson | {
     specversion: "1.0",
@@ -184,7 +184,7 @@ TO_CLOUDEVENT='
     time: .time,
     broker: "eventbridge",
     channel: $bus,
-    correlationid: (.detail.orderId // .detail.correlationId // null),
+    correlationid: (.detail.roundId // .detail.correlationId // null),
     data: .detail
   } | with_entries(select(.value != null))'
 
@@ -208,13 +208,13 @@ done
 
 ## A Bad Release in Amber
 
-After 25 orders the publisher plays a bad release, and now and then sends `total` as text where it had been a number. Nothing reports it. The events still flow and the rate looks the same.
+After 25 rounds the publisher plays a bad release of the till, and now and then sends `price` as text where it had been a number. Nothing reports it. The events still flow and the rate looks the same.
 
 streamview [learns the usual shape](https://www.eventcatalog.dev/tools/streamview/docs/explanation/flagged-events) of each lane from its first 20 events and flags what differs after that in amber. Click one and the panel says what changed:
 
-![The streamview page with one amber OrderPlaced event open. The panel is headed Shape drift and reads Differs from the usual shape of this type, total: usually number, sent as string. Below it a trace of 3 events over 3.0 seconds lists OrderPlaced, PaymentTaken one second later and OrderShipped three seconds later, joined across the lanes by a blue line. The JSON shows 3 cases of Clwb Tropica with a total of 114.00 in quotes](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/drift-and-trace.png)
+![The streamview page with one amber BeerBought event open. The panel is headed Shape drift and reads Differs from the usual shape of this type, price: usually number, sent as string. Below it a trace of 3 events over 2.0 seconds lists BeerBought, BeerPoured one second later and BeerDrunk two seconds later, joined across the lanes by a blue line. The CardDeclined lane has five red bars](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/drift-and-trace.png)
 
-The panel reads "`total`: usually number, sent as string", on an order for three cases of Clwb Tropica. The same click traces the order. streamview joins every event with that `orderId`, here three of them over three seconds, with a blue line across the lanes.
+The panel reads "`price`: usually number, sent as string", on a round of one pint of Fubar. The same click traces the round. streamview joins every event with that `roundId`, here three of them over two seconds, with a blue line across the lanes.
 
 No schema is loaded for any of this, so amber means "this changed" and not "this is wrong". The step times are whole seconds because the `time` on the envelope has no fraction of a second.
 
@@ -226,31 +226,31 @@ With a few of them saved in `raw.ndjson` (the [tutorial](https://github.com/hung
 
 ```bash
 streamview serve raw.ndjson --db raw.db --port 4750 \
-  --correlation-field detail.orderId --icon eventbridge --open
+  --correlation-field detail.roundId --icon eventbridge --open
 ```
 
 ```text
 raw.ndjson: end of input, 6 events accepted, 0 rejected
 ```
 
-Six envelopes gave six events, in lanes named after their `detail-type` and traced by `detail.orderId`. So it works.
+Six envelopes gave six events, in lanes named after their `detail-type` and traced by `detail.roundId`. So it works.
 
 What it loses is the amber flag. streamview checks the shape of `data`, and only its top level. The two taps put different things there:
 
 ```text
-tap.sh      data = { orderId, customerId, beer, cases, total, currency }
-lazy tap    data = { id, source, detail-type, time, detail: { orderId, ..., total } }
+tap.sh      data = { roundId, drinkerId, beer, pints, price, currency }
+lazy tap    data = { id, source, detail-type, time, detail: { roundId, ..., price } }
 ```
 
-With `tap.sh` the order's fields are the top level, so a `total` that turns to text is seen. With the lazy tap the top level is the envelope, which is the same on every event, and `total` sits one level down inside `detail` where streamview does not look. The bad release goes unflagged.
+With `tap.sh` the round's fields are the top level, so a `price` that turns to text is seen. With the lazy tap the top level is the envelope, which is the same on every event, and `price` sits one level down inside `detail` where streamview does not look. The bad release goes unflagged.
 
 So the lazy tap is fine for a quick look at what is on a bus, and the jq in `tap.sh` stays for catching a change of shape.
 
 ## A Bus per Domain
 
-One bus is the simple case. I have used a bus per domain, so the next question is whether orders, payments and shipping on three buses can still share one page.
+One bus is the simple case. I have used a bus per domain, so the next question is whether the till, the bar and the tables on three buses can still share one page.
 
-They can. streamview's [event format](https://www.eventcatalog.dev/tools/streamview/docs/reference/event-format) says events with the same `type`, `broker` and `channel` share a lane, and `channel` is the name of the topic, queue or bus. So each bus keeps its own lanes. The trace goes by `correlationid` and not by bus, so one order still joins up across all three.
+They can. streamview's [event format](https://www.eventcatalog.dev/tools/streamview/docs/reference/event-format) says events with the same `type`, `broker` and `channel` share a lane, and `channel` is the name of the topic, queue or bus. So each bus keeps its own lanes. The trace goes by `correlationid` and not by bus, so one round still joins up across all three.
 
 `tap.sh` reads one bus. The repo also has a [prototype adapter](https://github.com/hungovercoders/learn.streamview/tree/main/adapters/eventbridge) in Node.js, in the shape of the ones that ship with streamview, and it takes a list. It fits a rule and a queue of its own to each bus, and removes them when it stops.
 
@@ -258,26 +258,26 @@ This part needs Node.js. Leave the emulator running, stop `task view` and `task 
 
 ```bash
 rm -f streamview.db*
-BUS=orders,payments,shipping ./scripts/adapter.sh | streamview serve - --open
+BUS=till,bar,tables ./scripts/adapter.sh | streamview serve - --open
 BUS_PER_DOMAIN=1 COUNT=12 DRIFT=0 ./scripts/publish.sh    # in a second terminal
 ```
 
 ```text
-[eventbridge] reading the bus shipping through the rule and the queue streamview-tap-7431215c
-[eventbridge] reading the bus payments through the rule and the queue streamview-tap-c5e702ef
-[eventbridge] reading the bus orders through the rule and the queue streamview-tap-42a50f89
+[eventbridge] reading the bus tables through the rule and the queue streamview-tap-d4675d93
+[eventbridge] reading the bus till through the rule and the queue streamview-tap-482c798f
+[eventbridge] reading the bus bar through the rule and the queue streamview-tap-2731e0d2
 ```
 
-Twelve orders put 36 events on the three buses, and streamview's `/api/stats` counted 36 received, 36 stored and none rejected. Click an order and the panel names its bus, and the blue line crosses all three:
+Twelve rounds put 34 events on the three buses, and streamview's `/api/stats` counted 34 received, 34 stored and none rejected. Click a round and the panel names its bus, and the blue line crosses all three:
 
-![The streamview page with three lanes, OrderPlaced, PaymentTaken and OrderShipped, each holding 12 events. One OrderPlaced event is open. The panel reads EventBridge bus, orders, and a trace of 3 events over 2.1 seconds lists OrderPlaced, PaymentTaken 1.1 seconds later and OrderShipped 2.1 seconds later, joined across the three lanes by a blue line](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/three-buses-one-trace.png)
+![The streamview page with five lanes: BeerBought and BeerPoured with 11 events each, BeerDrunk with 9, BeerSpilled with 2 and CardDeclined with 1 in red. One BeerBought event is open. The panel reads EventBridge bus, till, and a trace of 3 events over 2.0 seconds lists BeerBought, BeerPoured 1.2 seconds later and BeerDrunk 2.0 seconds later, joined across three lanes by a blue line](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/three-buses-one-trace.png)
 
-The lanes carry no bus name here, because each type lives on one bus. streamview [adds the channel to a lane's name](https://www.eventcatalog.dev/tools/streamview/docs/reference/the-page) only when two lanes share a name. The same order, as the adapter printed it, with the bus first:
+The lanes carry no bus name here, because each type lives on one bus. streamview [adds the channel to a lane's name](https://www.eventcatalog.dev/tools/streamview/docs/reference/the-page) only when two lanes share a name. The same round, as the adapter printed it, with the bus first:
 
 ```text
-orders    OrderPlaced   2026-12-06T09:55:16.701Z
-payments  PaymentTaken  2026-12-06T09:55:17.789Z
-shipping  OrderShipped  2026-12-06T09:55:18.759Z
+till    BeerBought  2026-12-07T17:21:59.982Z
+bar     BeerPoured  2026-12-07T17:22:01.195Z
+tables  BeerDrunk   2026-12-07T17:22:02.004Z
 ```
 
 The times have milliseconds here. The adapter uses the moment SQS records the event arriving in the queue, where `tap.sh` has only the envelope's whole seconds.
