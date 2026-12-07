@@ -54,7 +54,13 @@ headers:
 #   bash .ss/scripts/sync-config-to-vars.sh   # (helper added by install.sh)
 urls:
   production: https://hungovercoders.com
-  preview:    https://site.griff182uk.workers.dev
+  # preview is left unset on purpose. The only check that reads it on a pull
+  # request is security:https, and a workers.dev address answers plain HTTP
+  # with a page and no redirect, so that check can never pass there. Unset,
+  # it skips on pull requests and still audits urls.production on main and
+  # on the daily schedule. The browser checks build and serve the pull
+  # request themselves and do not use this.
+  # preview:    https://site.griff182uk.workers.dev
 
 # ── Pages to audit on each dynamic check ─────────────────────────────
 # Hand-list of paths each reliability check audits. Simple and predictable,
