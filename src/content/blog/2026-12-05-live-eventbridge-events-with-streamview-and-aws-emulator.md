@@ -29,7 +29,7 @@ Read on fellow hungovercoder.
 
 ## Where streamview Sits
 
-streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command that prints JSON. EventBridge is not on that list. Its [limits page](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) says "There are no adapters for SNS, SQS, or EventBridge. streamview shows their icons if an event has that `broker` value."
+streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command that prints JSON. It does not read EventBridge. Its [limits page](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) says "There are no adapters for SNS, SQS, or EventBridge. streamview shows their icons if an event has that `broker` value."
 
 A bus has nothing to connect to anyway. It pushes events at targets and keeps no log to read back. So the bus gets one more target, a queue of its own, and a small script feeds that queue to streamview.
 
@@ -80,7 +80,9 @@ aws events put-rule --name streamview-tap-all --event-bus-name taproom \
   --event-pattern '{"source":[{"prefix":""}]}'
 ```
 
-I'll be honest, my preference would be not to have to deploy a queue at all. If there has to be one, it is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
+The queue is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
+
+I'll be honest, my preference would be not to have to deploy a queue at all.
 
 <details>
 <summary>scripts/setup.sh</summary>
