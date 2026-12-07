@@ -16,7 +16,7 @@ streamview is the new live event timeline from the EventCatalog team, whose tool
 
 [EventCatalog](https://www.eventcatalog.dev) documents the events of a system, and I [deployed it to Azure Static Web Apps](/blog/2024-12-13-deploy-event-catalog-on-azure-static-web-apps/) back in 2024. [streamview](https://www.eventcatalog.dev/tools/streamview) comes from the same company and does a different job. It shows the events as they happen.
 
-This post puts a night at a made-up bar pouring [Tiny Rebel](https://www.tinyrebel.co.uk/) beer onto an EventBridge bus, taps that bus into streamview, and answers the serverless question. It is a route through the tools and not the reference for them. The [streamview docs](https://www.eventcatalog.dev/tools/streamview/docs) are the source, and the longer do-it-by-hand version lives in the [learn.streamview](https://github.com/hungovercoders/learn.streamview) repo.
+This post puts a night at a made-up bar pouring [Tiny Rebel](https://www.tinyrebel.co.uk/) beer onto an EventBridge bus, taps that bus into streamview, and answers the serverless question. It is a quick route through the tools. For the detail, go to the [streamview docs](https://www.eventcatalog.dev/tools/streamview/docs), or to the longer do-it-by-hand version in the [learn.streamview](https://github.com/hungovercoders/learn.streamview) repo.
 
 Read on fellow hungovercoder.
 
@@ -29,9 +29,9 @@ Read on fellow hungovercoder.
 
 ## Where streamview Sits
 
-streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command that prints JSON. EventBridge is not on that list. Its [limits page](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) says "There are no adapters for SNS, SQS, or EventBridge. streamview shows their icons if an event has that `broker` value."
+streamview reads Kafka, NATS and RabbitMQ, takes webhooks, and reads any command that prints JSON. It does not read EventBridge. Its [limits page](https://www.eventcatalog.dev/tools/streamview/docs/reference/limits) says "There are no adapters for SNS, SQS, or EventBridge. streamview shows their icons if an event has that `broker` value."
 
-A bus has nothing to connect to anyway. It pushes events at targets and keeps no log to read back. So the bus gets one more target, a queue of its own, and a small script feeds that queue to streamview.
+There is nothing on a bus for streamview to connect to. A bus pushes events at its targets and keeps no log to read back. So the bus gets one more target, a queue of its own, and a small script feeds that queue to streamview.
 
 ![A publisher script sends rounds of beer to the taproom EventBridge bus. The bus delivers to your real consumers through their own rules, and a catch-all rule copies every event to an SQS queue called streamview-tap. The tap.sh script turns each event into a CloudEvent and streamview shows them in the browser, one lane per detail-type](/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/eventbridge-tap.svg)
 
@@ -69,7 +69,7 @@ Each round is a `BeerBought`, then a `BeerPoured`, then a `BeerDrunk` or one tim
   <img src="/assets/2026-12-05-live-eventbridge-events-with-streamview-and-aws-emulator/bar-night-live.gif" alt="The streamview page filling with live events from the taproom bus on AWS Emulator. Five lanes, BeerBought, BeerPoured, BeerDrunk, BeerSpilled and CardDeclined, each carry the EventBridge icon and gain a bar for every event. The CardDeclined bars are red and one BeerBought bar is amber">
 </video>
 
-Each `detail-type` gets a lane of its own, and the declined cards are red without any setup. A spilled pint stays white. streamview [picks red from the name](https://www.eventcatalog.dev/tools/streamview/docs/reference/the-page), on words such as failed, declined and error, and spilled is not one of them.
+Each `detail-type` gets a lane of its own, and the declined cards are red without any setup. A spilled pint stays white, because streamview [picks red from words in the name](https://www.eventcatalog.dev/tools/streamview/docs/reference/the-page) such as failed, declined and error.
 
 ## Fit the Tap
 
@@ -80,7 +80,9 @@ aws events put-rule --name streamview-tap-all --event-bus-name taproom \
   --event-pattern '{"source":[{"prefix":""}]}'
 ```
 
-I'll be honest, my preference would be not to have to deploy a queue at all. If there has to be one, it is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
+The queue is separate on purpose. Reading an SQS message hides it from every other reader, so a tap on a queue your service already reads would steal its messages. This one belongs to streamview, and your real consumers keep their own rules and queues.
+
+I'll be honest, my preference would be not to have to deploy a queue at all.
 
 <details>
 <summary>scripts/setup.sh</summary>
@@ -208,7 +210,7 @@ done
 
 ## A Bad Release in Amber
 
-After 25 rounds the publisher plays a bad release of the till, and now and then sends `price` as text where it had been a number. Nothing reports it. The events still flow and the rate looks the same.
+After 25 rounds the publisher acts out a bad release of the till. Now and then it sends `price` as text where it had been a number. Nothing fails. The events still flow and the rate looks the same.
 
 streamview [learns the usual shape](https://www.eventcatalog.dev/tools/streamview/docs/explanation/flagged-events) of each lane from its first 20 events and flags what differs after that in amber. Click one and the panel says what changed:
 
@@ -282,7 +284,7 @@ tables  BeerDrunk   2026-12-07T17:22:02.004Z
 
 The times have milliseconds here. The adapter uses the moment SQS records the event arriving in the queue, where `tap.sh` has only the envelope's whole seconds.
 
-The buses must be in one account and one Region. A bus per domain with an account per domain needs an adapter for each account, and that is not tried.
+The buses must be in one account and one Region. A bus per domain with an account per domain needs an adapter for each account, which is untested.
 
 ## Tidy Up
 
@@ -299,7 +301,7 @@ rm -f streamview.db*
 
 Yes, with a tap. Each bus needs one rule and one queue, and neither touches a real consumer.
 
-streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue holds an hour.
+streamview itself is a program and not a service. It runs on a laptop for as long as someone is looking. It has no login, so anyone who can open the page can read every event, and it listens on `127.0.0.1` only unless told otherwise. It also sees only what happens while the tap is fitted. EventBridge keeps no history to replay, and the tap queue keeps messages for an hour.
 
 I'd use it as is, queue and all. I happen to be using EventBridge at the moment because it is low maintenance and cheap, so a queue for streamview is a small price.
 
@@ -312,9 +314,9 @@ USE_REAL_AWS=1 BUS=my-bus ./scripts/tap.sh | streamview serve - --open
 
 ## Next Steps
 
-streamview is built to take more adapters. Its [design page](https://www.eventcatalog.dev/tools/streamview/docs/explanation/how-streamview-works) says the server knows nothing about any broker and only reads lines of JSON, and each adapter is a small separate program that prints them. The RabbitMQ adapter already works the way this tap does, with a queue of its own that takes nothing from your consumers. The EventBridge icon is in the page waiting.
+streamview is built to take more adapters. Its [design page](https://www.eventcatalog.dev/tools/streamview/docs/explanation/how-streamview-works) says the server knows nothing about any broker and only reads lines of JSON, and each adapter is a small separate program that prints them. The RabbitMQ adapter already works the way this tap does, with a queue of its own that takes nothing from your consumers. The EventBridge icon is already in the page.
 
-So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether a guide or a full `streamview eventbridge` command would be wanted. The prototype adapter above is a start on the second, and it has only run against the emulator. The run against a real account comes before the issue.
+So I'm wondering whether to try to contribute this one. EventBridge is not on the [roadmap](https://github.com/event-catalog/streamview/blob/main/ROADMAP.md), which asks for an issue first, so the next step is to open one and ask whether they would want a guide or a full `streamview eventbridge` command. The prototype adapter above is a start on the command, and it has only run against the emulator. The run against a real account comes before the issue.
 
 Well done on tapping your first bus, fellow hungovercoder. The longer version, one AWS command at a time, is in the repo at [github.com/hungovercoders/learn.streamview](https://github.com/hungovercoders/learn.streamview), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders).
 
