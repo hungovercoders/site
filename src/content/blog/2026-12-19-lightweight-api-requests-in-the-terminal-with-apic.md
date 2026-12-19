@@ -2,39 +2,34 @@
 title: Lightweight API Requests in the Terminal with apic
 date: 2026-12-19
 author: dataGriff
-description: apic is a small Go CLI I built to run plain .http files from the terminal, CI or an AI agent, inspired by how good Harlequin feels to use
+description: apic is a small Go CLI I built to run plain .http files from the terminal, CI or an AI agent, inspired by Harlequin
 tags:
   - apic
   - API
   - CLI
-  - hungovercoders
 image:
   path: /assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/link.png
 ---
 
-Lightweight CLI tools are my favourite kind of software, and [apic](https://apic.sh) is the one I ended up building myself. It runs API requests from plain `.http` files, in the terminal, in CI or from an AI agent, and it ships as one static binary. The nudge came from [Harlequin](https://harlequin.sh), the terminal SQL IDE I gushed about in [the DuckDB post](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin). Harlequin made querying data a joy without leaving the terminal, and I wanted the same feeling for calling an API.
+I like lightweight CLI tools, so I built [apic](https://apic.sh), one static binary that runs API requests from plain `.http` files in the terminal, in CI or from an AI agent.
 
-This post is a quick tour using the fake API that comes inside the binary, so there is nothing to sign up for and nothing to deploy. For the detail, go to the [apic docs](https://apic.sh) or [the course](https://apic.sh/learn/).
+The inspiration was [Harlequin](https://harlequin.sh), the terminal SQL IDE from [the DuckDB post](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin). Harlequin pairs a terminal UI for people with [hsql](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin/#hsql) for scripts and agents, and apic does the same for APIs.
+
+This post is a quick tour on the fake API that ships inside the binary, then the same steps on an API of your own. For the detail, go to the [apic docs](https://apic.sh) or [the course](https://apic.sh/learn/).
 
 Read on fellow hungovercoder.
 
 ## Pre-Requisites
 
 - A terminal
-- Two minutes
+- [jq](https://github.com/jqlang/jq), for two of the commands
+- An API of your own for the last section, with its OpenAPI document if it has one
 
-## Why another API tool?
+## Where It Sits
 
-I like the `.http` format. It is a text file with the request written out as it goes over the wire, [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) and JetBrains can both send it with one click, and it sits in git next to the code it calls. The trouble starts when you leave the editor. The same file can't run in a pipeline, and an agent can't run it either, so the requests get written out a second time as curl in a shell script and the two copies drift apart.
+![A flow from left to right. On the left is one box, your .http files, plain text requests kept in git. Four arrows leave it to a column of four boxes in the middle. The top box is your editor, VS Code or JetBrains, which sends a request with one click. The other three sit on a band labelled apic, one static binary. They are apic ui, a terminal UI for people, apic run and apic test, for scripts and CI with JSON output and exit codes, and apic mcp, which gives an AI agent the requests as tools. An arrow leaves each of the four middle boxes to a single box on the right, your API, which gets the same request whoever sends it](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/where-apic-sits.svg)
 
-Harlequin showed me what I wanted instead. It is one small tool with a lovely terminal UI for humans, and it has `hsql` beside it for scripts and agents, both on the same engine. apic is my go at that shape for APIs:
-
-- `apic ui` is a terminal UI for mooching about
-- `apic run` is the headless half, with `--json` output and exit codes that mean something
-- `apic test` runs Gherkin features over the same requests
-- `apic mcp` hands the requests to an AI agent as tools
-
-All of them read the same `.http` files, and your editor still sends them with one click.
+A `.http` file is a text file with the request written out as it goes over the wire. [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) and the [JetBrains HTTP Client](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html) send one with a click. apic runs the same files from a terminal, a pipeline and an agent, so the requests are written once.
 
 ## Install
 
@@ -48,7 +43,7 @@ curl -fsSL https://raw.githubusercontent.com/hungovercoders/apic/main/install.sh
 
 Windows, packages, the Docker image and the GitHub Action are on the [getting started](https://apic.sh/getting-started/) page.
 
-## The thirty second look
+## The Thirty Second Look
 
 Before any setup, run this:
 
@@ -56,21 +51,21 @@ Before any setup, run this:
 apic ui --demo
 ```
 
-It serves a fake API inside the same process and opens the UI on it. Quitting shuts the server down and cleans up after itself.
+It serves a fake API inside the same process and opens the UI on it. Quitting shuts the server down and removes the temporary project.
 
 ![The apic terminal UI on the demo project: a list of 24 requests grouped by file on the left, each with a green tick, its method, name, status code and timing, and on the right the response tab showing the request sent to localhost and what came back](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/apic_ui.svg)
 
 Requests are on the left, grouped by file. The response, the checks, the session and the history are on the right. Press enter to send a request.
 
-## A project to poke at
+## A Project to Poke At
 
-For the rest of the post we want the files on disk. In one terminal run:
+The remaining commands need the files on disk. In one terminal run:
 
 ```bash
 apic demo
 ```
 
-That writes a project to `./apic-demo` and serves the fake API on `http://localhost:8089`. In a second terminal:
+That writes a project to `./apic-demo` and serves the fake API on `http://localhost:8089`. Leave it running, and in a second terminal:
 
 ```bash
 cd apic-demo
@@ -80,6 +75,7 @@ The project is a handful of text files:
 
 ```text
 apic-demo/
+├── .gitignore
 ├── apic.yaml
 ├── auth.http
 ├── explore.http
@@ -90,11 +86,11 @@ apic-demo/
 └── http-client.private.env.json
 ```
 
-`http-client.env.json` holds the environments and `http-client.private.env.json` holds the secrets, which is the same split JetBrains uses. The demo writes a `.gitignore` that keeps the private one out of git.
+`http-client.env.json` holds the environments and `http-client.private.env.json` holds the secrets. JetBrains uses the same two files. The `.gitignore` keeps the private one out of git.
 
-## A request is a text file
+## A Request Is a Text File
 
-Here are the first two requests in `auth.http`:
+These are the first two of the five requests in `auth.http`:
 
 ```http
 ### Log in and keep the token
@@ -117,9 +113,9 @@ GET {{baseUrl}}/me
 Authorization: Bearer {{token}}
 ```
 
-Everything apic adds lives in `# @directive` comments above the request line. The request itself is untouched, so the file still works in VS Code and JetBrains. `@assert` is a check, `@capture` keeps a value for later requests, and `@ref` says which request to run first if that value is missing.
+Everything apic adds lives in `# @directive` comments above the request line. The request itself is unchanged, so the file still works in VS Code and JetBrains. `@assert` is a check, `@capture` keeps a value for later requests, and `@ref` names the request to run first if that value is missing.
 
-## Run one
+## Run One
 
 ```bash
 apic run login
@@ -137,7 +133,7 @@ POST http://localhost:8089/auth/login
 ↳ token = mock-token
 ```
 
-The token is captured and kept in `.apic/session.json`, so the next request finds it:
+apic keeps the captured token in `.apic/session.json`, so the next request finds it:
 
 ```bash
 apic run whoami
@@ -155,19 +151,27 @@ GET http://localhost:8089/me
 ✓ body.$.email endsWith @example.com
 ```
 
-That is login once, then carry on. There was no token to copy and paste between requests.
+No token was copied and pasted between the two.
 
-## A file is a flow
+## A File Is a Flow
 
 Give `run` a file instead of a name and it sends every request in order. With `--json` you get one JSON object per request:
 
 ```bash
-apic run auth.http --json | jq '{name: .request.name, ok, status: .response.status}'
+apic run auth.http --json | jq -c '{name: .request.name, ok, status: .response.status}'
 ```
 
-The exit code is the contract. It is `0` for ok, `1` when an assertion or capture failed, `2` for a usage or parse problem and `3` for a network error. That makes it a smoke test for a pipeline with no test framework in sight. `apic validate` parses every file without sending anything, which is a cheap first gate in CI.
+```text
+{"name":"login","ok":true,"status":200}
+{"name":"whoami","ok":true,"status":200}
+{"name":"basic-auth","ok":true,"status":200}
+{"name":"oauth2-token","ok":true,"status":200}
+{"name":"api-key","ok":true,"status":200}
+```
 
-When someone asks for "just the curl", you don't need to write it by hand:
+A pipeline reads the exit code. It is `0` for ok, `1` when an assertion or capture failed, `2` for a usage or parse problem and `3` for a network error. `apic validate` parses every file without sending anything, so it makes a cheap first step in CI.
+
+When someone asks for the curl, apic writes it:
 
 ```bash
 apic curl whoami
@@ -179,12 +183,14 @@ curl -sS \
   'http://localhost:8089/me'
 ```
 
-## Features over the same requests
+## Features Over the Same Requests
 
-Those `# @step` lines give a request a plain English phrase. A Gherkin feature can then use the phrase, and this one is from `features/todos.feature`:
+Those `# @step` lines give a request a plain English phrase, and a Gherkin feature can use the phrase. This is the top of `features/todos.feature`:
 
 ```gherkin
 Feature: Todos
+  The requests live in todos.http and auth.http; the phrases used here are
+  declared on them with "# @step". Run me with: apic test
 
   Background:
     Given I am logged in
@@ -199,36 +205,36 @@ Feature: Todos
 apic test
 ```
 
+The run ends with:
+
 ```text
 8 scenarios (8 passed)
 47 steps (47 passed)
 ```
 
-There is no step code to write. The steps are the requests you already have, plus a built-in vocabulary for checking the response. This fits the [spec driven testing](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs) I have been banging on about lately.
+There is no step code in the project. The steps are the requests already there, plus a built-in vocabulary for checking the response. The feature files in [the testing trophy post](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs) are the same idea.
 
-## An agent can drive it too
+## An Agent Can Drive It Too
 
-This is the `hsql` half of the idea. Every command except `apic ui` is non-interactive and takes `--json`, so any agent that can run a shell command can use apic. For a tighter fit there is an MCP server:
+`apic ui` is the only interactive command. The others take `--json`, so any agent that can run a shell command can list the requests and send one:
+
+```bash
+apic list --json | jq -r '.requests[].id'
+```
+
+For Claude Code there is also an MCP server:
 
 ```bash
 claude mcp add api -- apic mcp
 ```
 
-The agent then gets the project's requests as tools, such as `list_requests`, `describe_request` and `run_request`. `apic skill install` writes a briefing into the project that the agent reads before it starts. Request headers that carry credentials come back as `***` in the JSON, and the MCP server only sends to hosts the project's own files name unless you tell it otherwise.
+The agent then gets the project's requests as tools, such as `list_requests`, `describe_request` and `run_request`. `apic skill install` writes a briefing into the project for the agent to read first. Request headers that carry credentials come back as `***` in the JSON, as the `Authorization` header did in the flow above.
 
-## Mock before the backend exists
+When you are done with the demo, press Ctrl+C in the first terminal to stop the fake API and delete the `apic-demo` folder.
 
-If you have an OpenAPI document and no API yet, apic will serve the document as a mock:
+## Now Do It on Your Own API
 
-```bash
-apic mock openapi.yaml
-```
-
-Write the requests and the features against the mock, then point the environment at the real API once it exists.
-
-## Now do it on your own API
-
-The demo is a fake API, so here is the same thing against a real one. In the repo of an API you own, make a folder for the requests and scaffold a project:
+In the repo of an API you own, make a folder for the requests and scaffold a project:
 
 ```bash
 mkdir api && cd api
@@ -239,35 +245,35 @@ That writes a small project to edit:
 
 ```text
 api/
+├── .agents/skills/apic/
+├── .claude/skills/apic/
+├── .gitignore
+├── .mcp.json
 ├── apic.yaml
 ├── api.http
 ├── features/smoke.feature
 ├── http-client.env.json
-├── http-client.private.env.json
-└── .gitignore
+└── http-client.private.env.json
 ```
 
-It also writes the agent skill and an `.mcp.json`, so an agent working in the repo already knows how to call the API.
+The two skills folders and `.mcp.json` are for an agent working in the repo.
 
-### 1. Say where the API lives
+### 1. Say Where the API Lives
 
-Open `http-client.env.json` and swap the example URL for yours. Add an environment for each place the API runs:
+Open `http-client.env.json` and swap the example URL for yours:
 
 ```json
 {
   "$shared": {},
   "dev": {
     "baseUrl": "http://localhost:3000"
-  },
-  "staging": {
-    "baseUrl": "https://staging.example.com"
   }
 }
 ```
 
-`dev` is the default because `apic.yaml` says so. Anything else is `--env staging` away.
+`dev` is the default because `apic.yaml` says so. Add a `staging` block beside it when you have one, and pick it with `--env staging`.
 
-### 2. Put the secrets in the private file
+### 2. Put the Secrets in the Private File
 
 Keys and passwords go in `http-client.private.env.json`, which the generated `.gitignore` already keeps out of git:
 
@@ -279,74 +285,84 @@ Keys and passwords go in `http-client.private.env.json`, which the generated `.g
 }
 ```
 
-Run `apic env` to see which variables resolve and which file each came from. Secrets are masked in the output.
+Run `apic env` to see which variables resolve and which file each came from. It prints the key as `***`.
 
-### 3. Write the first request
+### 3. Send the First Request
 
-`api.http` comes with a `ping` request. Change the path to one your API really has:
+`api.http` comes with two requests. This is the first:
 
 ```http
 ### Is the API up?
+# A request apic can run right away: apic run ping
 # @name ping
+# @step the API is up
 # @assert status == 200
 GET {{baseUrl}}/health
 Accept: application/json
 ```
 
+Change `/health` to a path your API has, then run it:
+
 ```bash
 apic run ping
 ```
 
-A green tick here means the URL, the environment and the network are all good, and everything after this is adding requests.
+A green tick means the URL, the environment and the network are all good. The second request, `get-thing`, is a placeholder that needs an `id`. Point it at a real endpoint or delete it.
 
-### 4. Bring in the requests you already have
+### 4. Bring In the Requests You Already Have
 
-You probably don't need to type the rest by hand. If the API has an OpenAPI document, apic writes a request for every operation:
+If the API has an OpenAPI document, apic writes a request for every operation:
 
 ```bash
 apic import openapi.yaml
 ```
 
-A Postman collection goes through the same command. A curl command you have been pasting from a wiki becomes a named request like this:
+The same document will stand in for the API before it exists. `apic mock openapi.yaml` serves it as a mock to write requests against.
+
+A Postman collection goes through the same `import` command. A curl command from a wiki becomes a named request like this:
 
 ```bash
-apic import --curl 'curl https://api.example.com/todos' --into todos.http --name list-todos
+apic import --curl 'curl http://localhost:3000/beers' --into beers.http --name list-beers
 ```
 
-### 5. Add checks, then put it in the pipeline
+When the URL starts with your `baseUrl`, the new request uses the variable instead.
+
+### 5. Put It in the Pipeline
 
 Give each request an `# @assert` or two, and a `# @capture` wherever a later request needs a value such as a token or an id. Then the file is a smoke test:
 
 ```bash
 apic validate
-apic run api.http --env staging
+apic run api.http
 ```
 
-Those two lines are the CI job. The first fails on a file that doesn't parse and the second fails when an assertion does. There is a [GitHub Action](https://apic.sh/getting-started/) that installs the binary for you.
+Those two lines are the CI job. The first fails on a file that doesn't parse and the second fails when an assertion does. The [getting started](https://apic.sh/getting-started/) page has the GitHub Action that installs the binary.
 
-From there, `apic ui` is for exploring, `apic test` is for features and `apic mcp` is for your agent, all on the files you just wrote.
+## Cheat Sheet
 
-## apic Cheat Sheet
-
-The full list is in the [CLI reference](https://apic.sh/cli/). This is what gets you going:
+The full list is in the [CLI reference](https://apic.sh/cli/).
 
 | Command | What it does |
 | --- | --- |
-| `apic ui --demo` | The UI on a fake API, nothing to set up |
-| `apic init` | Scaffold a project in the current directory |
+| `apic ui --demo` | The UI on a fake API |
+| `apic init` | Scaffold a project |
 | `apic list` | Every request in the project |
-| `apic run <name>` | Send one request and keep what it captures |
-| `apic run <file>.http --json` | Run a file as a flow, one JSON line per request |
-| `apic run <name> --env staging` | Pick an environment |
-| `apic describe <name>` | The variables a request needs and where each comes from |
-| `apic curl <name>` | The equivalent curl command |
+| `apic run <name>` | Send one request |
+| `apic run <file>.http` | Run a file as a flow |
+| `apic describe <name>` | The variables a request needs |
+| `apic curl <name>` | The same request as curl |
 | `apic test` | Run the Gherkin features |
-| `apic validate` | Parse every file and report problems |
-| `apic mock openapi.yaml` | Serve an OpenAPI document as a mock |
-| `apic mcp` | Serve the requests to an AI agent |
+| `apic validate` | Parse every file |
+| `apic mock openapi.yaml` | Mock an OpenAPI document |
+| `apic mcp` | Serve the requests to an agent |
 
-## Shortcomings and Next Steps
+## Sources and Further Reading
 
-apic is at 0.3, so it is young and things will still move. It is not trying to be Postman. There are no workspaces, no cloud sync and no account, and that is on purpose. The honest [comparison page](https://apic.sh/comparison/) says where other tools are the better pick.
+- [apic docs](https://apic.sh), with [the `.http` format](https://apic.sh/format/) and [using apic from an AI agent](https://apic.sh/agents/)
+- [How apic compares](https://apic.sh/comparison/) with httpyac, Hurl, Bruno and Postman, and where each is the better pick
+- [Harlequin](https://harlequin.sh) and [hsql](https://harlequin.sh/docs/hsql)
+- [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) and the [JetBrains HTTP Client](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html), where the format comes from
 
-The code is at [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic) and the docs are at [apic.sh](https://apic.sh). Crack open a can, run `apic ui --demo`, then `apic init` in a repo of your own, and tell me what you think.
+## Wrap Up
+
+apic is at version 0.3 and still moving. To see the most up to date version of the code go to [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic). Crack open a can, run `apic ui --demo`, then `apic init` in a repo of your own. Well done on your first requests fellow hungovercoder!
