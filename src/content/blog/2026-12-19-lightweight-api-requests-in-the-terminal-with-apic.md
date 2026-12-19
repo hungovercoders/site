@@ -226,6 +226,106 @@ apic mock openapi.yaml
 
 Write the requests and the features against the mock, then point the environment at the real API once it exists.
 
+## Now do it on your own API
+
+The demo is a fake API, so here is the same thing against a real one. In the repo of an API you own, make a folder for the requests and scaffold a project:
+
+```bash
+mkdir api && cd api
+apic init
+```
+
+That writes a small project to edit:
+
+```text
+api/
+├── apic.yaml
+├── api.http
+├── features/smoke.feature
+├── http-client.env.json
+├── http-client.private.env.json
+└── .gitignore
+```
+
+It also writes the agent skill and an `.mcp.json`, so an agent working in the repo already knows how to call the API.
+
+### 1. Say where the API lives
+
+Open `http-client.env.json` and swap the example URL for yours. Add an environment for each place the API runs:
+
+```json
+{
+  "$shared": {},
+  "dev": {
+    "baseUrl": "http://localhost:3000"
+  },
+  "staging": {
+    "baseUrl": "https://staging.example.com"
+  }
+}
+```
+
+`dev` is the default because `apic.yaml` says so. Anything else is `--env staging` away.
+
+### 2. Put the secrets in the private file
+
+Keys and passwords go in `http-client.private.env.json`, which the generated `.gitignore` already keeps out of git:
+
+```json
+{
+  "dev": {
+    "apiKey": "change-me"
+  }
+}
+```
+
+Run `apic env` to see which variables resolve and which file each came from. Secrets are masked in the output.
+
+### 3. Write the first request
+
+`api.http` comes with a `ping` request. Change the path to one your API really has:
+
+```http
+### Is the API up?
+# @name ping
+# @assert status == 200
+GET {{baseUrl}}/health
+Accept: application/json
+```
+
+```bash
+apic run ping
+```
+
+A green tick here means the URL, the environment and the network are all good, and everything after this is adding requests.
+
+### 4. Bring in the requests you already have
+
+You probably don't need to type the rest by hand. If the API has an OpenAPI document, apic writes a request for every operation:
+
+```bash
+apic import openapi.yaml
+```
+
+A Postman collection goes through the same command. A curl command you have been pasting from a wiki becomes a named request like this:
+
+```bash
+apic import --curl 'curl https://api.example.com/todos' --into todos.http --name list-todos
+```
+
+### 5. Add checks, then put it in the pipeline
+
+Give each request an `# @assert` or two, and a `# @capture` wherever a later request needs a value such as a token or an id. Then the file is a smoke test:
+
+```bash
+apic validate
+apic run api.http --env staging
+```
+
+Those two lines are the CI job. The first fails on a file that doesn't parse and the second fails when an assertion does. There is a [GitHub Action](https://apic.sh/getting-started/) that installs the binary for you.
+
+From there, `apic ui` is for exploring, `apic test` is for features and `apic mcp` is for your agent, all on the files you just wrote.
+
 ## apic Cheat Sheet
 
 The full list is in the [CLI reference](https://apic.sh/cli/). This is what gets you going:
@@ -249,4 +349,4 @@ The full list is in the [CLI reference](https://apic.sh/cli/). This is what gets
 
 apic is at 0.3, so it is young and things will still move. It is not trying to be Postman. There are no workspaces, no cloud sync and no account, and that is on purpose. The honest [comparison page](https://apic.sh/comparison/) says where other tools are the better pick.
 
-The code is at [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic) and the docs are at [apic.sh](https://apic.sh). Crack open a can, run `apic ui --demo` and tell me what you think.
+The code is at [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic) and the docs are at [apic.sh](https://apic.sh). Crack open a can, run `apic ui --demo`, then `apic init` in a repo of your own, and tell me what you think.
