@@ -53,7 +53,7 @@ apic ui --demo
 
 It serves a fake API inside the same process and opens the UI on it. Quitting shuts the server down and removes the temporary project.
 
-![The apic terminal UI on the demo project: a list of 24 requests grouped by file on the left, each with a green tick, its method, name, status code and timing, and on the right the response tab showing the request sent to localhost and what came back](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/apic_ui.svg)
+![The apic terminal UI on the demo project: a list of 24 requests grouped by file on the left, each with a tick, its method, name, status code and timing, with file names in amber. On the right is the response tab showing the request sent to localhost and the JSON that came back, and the status line at the bottom reads 1 failed, 23 passed](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/apic_ui.svg)
 
 Requests are on the left, grouped by file. The response, the checks, the session and the history are on the right. Press enter to send a request.
 
@@ -365,4 +365,4 @@ The full list is in the [CLI reference](https://apic.sh/cli/).
 
 ## Wrap Up
 
-apic is at version 0.3 and still moving. To see the most up to date version of the code go to [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic). Crack open a can, run `apic ui --demo`, then `apic init` in a repo of your own. Well done on your first requests fellow hungovercoder!
+apic is at version 0.4 and still moving. To see the most up to date version of the code go to [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic). Crack open a can, run `apic ui --demo`, then `apic init` in a repo of your own. Well done on your first requests fellow hungovercoder!
