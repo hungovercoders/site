@@ -183,9 +183,23 @@ curl -sS \
   'http://localhost:8089/me'
 ```
 
-## Features Over the Same Requests
+## Tests in Plain English
 
-Those `# @step` lines give a request a plain English phrase, and a Gherkin feature can use the phrase. This is the top of `features/todos.feature`:
+apic can also run the requests as tests written in [Gherkin](https://cucumber.io/docs/gherkin/), the Given, When, Then format. A test is a `.feature` file, and each line in it is either a request to send or a check on the response.
+
+A request becomes a line you can use by giving it a phrase with `# @step`. This is the first request in `todos.http`:
+
+```http
+### List todos
+# @name list-todos
+# @step I list the todos
+# @assert status == 200
+# @assert body.$.# >= 1
+GET {{baseUrl}}/todos
+Authorization: Bearer {{token}}
+```
+
+The phrase is `I list the todos`. The `login` request from earlier has one too, `I am logged in`. This is the top of `features/todos.feature`, which uses both:
 
 ```gherkin
 Feature: Todos
@@ -201,6 +215,15 @@ Feature: Todos
     And the response body "$.#" is not "0"
 ```
 
+Reading the scenario line by line:
+
+- `Given I am logged in` sends the `login` request
+- `When I list the todos` sends the `list-todos` request
+- `Then the response status is 200` is a check that comes with apic
+- `And the response body "$.#" is not "0"` is another, on the number of todos that came back
+
+Run every feature in the project with:
+
 ```bash
 apic test
 ```
@@ -212,7 +235,7 @@ The run ends with:
 47 steps (47 passed)
 ```
 
-There is no step code in the project. The steps are the requests already there, plus a built-in vocabulary for checking the response. The feature files in [the testing trophy post](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs) are the same idea.
+You wrote no test code for that. The lines that send something are your own requests, and `apic test --steps` lists the checks apic provides. The feature files in [the testing trophy post](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs) are the same idea.
 
 ## An Agent Can Drive It Too
 
