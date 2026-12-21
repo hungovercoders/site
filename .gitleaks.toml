@@ -21,3 +21,15 @@ description = "The fingerprint of AWS's package-signing key, quoted in scripts/e
 regexes = [
   '''98BCF336A3BE53B734E967C52E5BF49BD940F624''',
 ]
+
+[[allowlists]]
+description = "The fake token apic's built-in demo API hands out, shown in the output of `apic curl whoami` — not a real credential. See: https://apic.sh/getting-started/"
+condition = "AND"
+regexTarget = "match"
+paths = [
+  '''src/content/blog/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic\.md''',
+  '''src/content/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic\.md''',
+]
+regexes = [
+  '''Bearer mock-token''',
+]
