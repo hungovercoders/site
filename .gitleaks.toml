@@ -27,6 +27,7 @@ description = "The fake token apic's built-in demo API hands out, shown in the o
 condition = "AND"
 regexTarget = "match"
 paths = [
+  '''src/content/blog/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic\.md''',
   '''src/content/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic\.md''',
 ]
 regexes = [
