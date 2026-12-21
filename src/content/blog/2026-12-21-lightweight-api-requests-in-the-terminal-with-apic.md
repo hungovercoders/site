@@ -11,13 +11,11 @@ image:
   path: /assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/link.png
 ---
 
-I enjoyed using [Harlequin](https://harlequin.sh) so much that I wanted a tool like it for APIs, one that was CLI and agent first. So I built [apic](https://apic.sh), one static binary that runs API requests from plain `.http` files in the terminal, in CI or from an AI agent.
+I enjoyed using [Harlequin](https://harlequin.sh) so much that I wanted a tool like it for APIs, one that was CLI and agent first. So I built [apic](https://apic.sh), one static binary that runs plain `.http` files from the terminal, CI or an AI agent.
 
-I'm writing this with a cold that makes me feel like I've been punched in the eye. Luckily the glorious CLI interface of apic means I don't need that good a vision to see it in epic action.
+I'm writing this with a cold that makes me feel like I've been punched in the eye. Luckily apic's glorious CLI means I don't need good vision to see it in epic action.
 
-I probably should have been building the API for one of my own apps, like dog adopt or whiskey review, instead of a tool to query it. But I'd enjoyed making [Terminal of Terror](https://terminalofterror.com) and [Terminal of Tinsel](https://terminaloftinsel.com) so much that I wanted to make a real one. Its first proper outing was Claude calling a fake API on my own machine.
-
-Harlequin, from [the DuckDB post](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin), pairs a terminal UI for people with [hsql](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin/#hsql) for scripts and agents, and apic does the same for APIs. I got excited when I first saw a terminal UI for API calls, but it's the CLI for agents that will make the real difference. CLI tools for agents are the future, I believe.
+Like Harlequin and [hsql](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin/#hsql), there's a terminal UI for people and a CLI for agents, and I believe it's the CLI for agents that will make the real difference.
 
 This post is a quick tour on the fake API that ships inside the binary, then the same steps on an API of your own. For the detail, go to the [apic docs](https://apic.sh) or [the course](https://apic.sh/learn/).
 
