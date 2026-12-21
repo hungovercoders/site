@@ -1,6 +1,6 @@
 ---
 title: Lightweight API Requests in the Terminal with apic
-date: 2026-12-19
+date: 2026-12-21
 author: dataGriff
 description: apic is a small Go CLI I built to run plain .http files from the terminal, CI or an AI agent, inspired by Harlequin
 tags:
@@ -8,12 +8,14 @@ tags:
   - API
   - CLI
 image:
-  path: /assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/link.png
+  path: /assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/link.png
 ---
 
-I like lightweight CLI tools, so I built [apic](https://apic.sh), one static binary that runs API requests from plain `.http` files in the terminal, in CI or from an AI agent.
+I enjoyed using [Harlequin](https://harlequin.sh) so much that I wanted a tool like it for APIs, one that was CLI and agent first. So I built [apic](https://apic.sh), one static binary that runs plain `.http` files from the terminal, CI or an AI agent.
 
-The inspiration was [Harlequin](https://harlequin.sh), the terminal SQL IDE from [the DuckDB post](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin). Harlequin pairs a terminal UI for people with [hsql](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin/#hsql) for scripts and agents, and apic does the same for APIs.
+I'm writing this with a cold that makes me feel like I've been punched in the eye. Luckily apic's glorious CLI means I don't need good vision to see it in epic action.
+
+Like Harlequin and [hsql](/blog/2026-09-13-delightful-local-data-engineering-with-duckdb-and-harlequin/#hsql), there's a terminal UI for people and a CLI for agents, and I believe it's the CLI for agents that will make the real difference.
 
 This post is a quick tour on the fake API that ships inside the binary, then the same steps on an API of your own. For the detail, go to the [apic docs](https://apic.sh) or [the course](https://apic.sh/learn/).
 
@@ -27,7 +29,7 @@ Read on fellow hungovercoder.
 
 ## Where It Sits
 
-![A flow from left to right. On the left is one box, your .http files, plain text requests kept in git. Four arrows leave it to a column of four boxes in the middle. The top box is your editor, VS Code or JetBrains, which sends a request with one click. The other three sit on a band labelled apic, one static binary. They are apic ui, a terminal UI for people, apic run and apic test, for scripts and CI with JSON output and exit codes, and apic mcp, which gives an AI agent the requests as tools. An arrow leaves each of the four middle boxes to a single box on the right, your API, which gets the same request whoever sends it](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/where-apic-sits.svg)
+![A flow from left to right. On the left is one box, your .http files, plain text requests kept in git. Four arrows leave it to a column of four boxes in the middle. The top box is your editor, VS Code or JetBrains, which sends a request with one click. The other three sit on a band labelled apic, one static binary. They are apic ui, a terminal UI for people, apic run and apic test, for scripts and CI with JSON output and exit codes, and apic mcp, which gives an AI agent the requests as tools. An arrow leaves each of the four middle boxes to a single box on the right, your API, which gets the same request whoever sends it](/assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/where-apic-sits.svg)
 
 A `.http` file is a text file with the request written out as it goes over the wire. [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) and the [JetBrains HTTP Client](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html) send one with a click. apic runs the same files from a terminal, a pipeline and an agent, so the requests are written once.
 
@@ -53,7 +55,7 @@ apic ui --demo
 
 It serves a fake API inside the same process and opens the UI on it. Quitting shuts the server down and removes the temporary project.
 
-![The apic terminal UI on the demo project: a list of 24 requests grouped by file on the left, each with a tick, its method, name, status code and timing, with file names in amber. On the right is the response tab showing the request sent to localhost and the JSON that came back, and the status line at the bottom reads 1 failed, 23 passed](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/apic_ui.svg)
+![The apic terminal UI on the demo project: a list of 24 requests grouped by file on the left, each with a tick, its method, name, status code and timing, with file names in amber. On the right is the response tab showing the request sent to localhost and the JSON that came back, and the status line at the bottom reads 1 failed, 23 passed](/assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/apic_ui.svg)
 
 Requests are on the left, grouped by file. The response, the checks, the session and the history are on the right. Press enter to send a request.
 
@@ -334,18 +336,148 @@ A green tick means the URL, the environment and the network are all good. The se
 
 ### 4. Bring In the Requests You Already Have
 
-If the API has an OpenAPI document, apic writes a request for every operation:
+If the API has an OpenAPI document, apic writes a request for every operation. Here is a small one for a beers API:
+
+<details>
+<summary>openapi.yaml</summary>
+
+```yaml
+openapi: 3.0.3
+info:
+  title: Beers API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /beers:
+    get:
+      tags: [beers]
+      operationId: listBeers
+      summary: List the beers
+      responses:
+        "200":
+          description: The beers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Beer"
+    post:
+      tags: [beers]
+      operationId: addBeer
+      summary: Add a beer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Beer"
+      responses:
+        "201":
+          description: The beer was added
+  /beers/{id}:
+    get:
+      tags: [beers]
+      operationId: getBeer
+      summary: Get one beer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The beer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beer"
+        "404":
+          description: No beer with that id
+components:
+  schemas:
+    Beer:
+      type: object
+      required: [name, abv]
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Hazy Morning
+        abv:
+          type: number
+          example: 5.4
+```
+
+</details>
+
+Import it:
 
 ```bash
 apic import openapi.yaml
 ```
 
-The same document will stand in for the API before it exists. `apic mock openapi.yaml` serves it as a mock to write requests against.
+apic writes one `.http` file per tag, so this one lands in `beers.http`:
+
+```http
+# Tag "beers" — generated by `apic import` from "openapi.yaml". Edit freely.
+
+### List the beers
+# @name list-beers
+# @assert status == 200
+GET {{baseUrl}}/beers
+Accept: application/json
+
+### Add a beer
+# @name add-beer
+# @assert status == 201
+POST {{baseUrl}}/beers
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Hazy Morning",
+  "abv": 5.4
+}
+
+### Get one beer
+# @name get-beer
+# @assert status == 200
+GET {{baseUrl}}/beers/{{id}}
+Accept: application/json
+```
+
+Give every operation a tag. Untagged ones go to `api.http`, and apic leaves the one `apic init` wrote alone unless you pass `--force`. The same goes for `http-client.env.json`, so set `baseUrl` there yourself if the document's server is different.
+
+The same document will stand in for the API before it exists. `apic mock openapi.yaml` serves it on `http://localhost:8090`, with the examples from the schemas as the responses:
+
+```bash
+apic run list-beers --var baseUrl=http://localhost:8090
+```
+
+```text
+GET http://localhost:8090/beers
+200 OK · 0 ms · 68 B
+
+[
+  {
+    "id": 1,
+    "name": "Hazy Morning",
+    "abv": 5.4
+  }
+]
+
+✓ status == 200
+```
 
 A Postman collection goes through the same `import` command. A curl command from a wiki becomes a named request like this:
 
 ```bash
-apic import --curl 'curl http://localhost:3000/beers' --into beers.http --name list-beers
+apic import --curl 'curl http://localhost:3000/beers?style=stout' --into beers.http --name list-stouts
 ```
 
 When the URL starts with your `baseUrl`, the new request uses the variable instead.
@@ -388,4 +520,4 @@ The full list is in the [CLI reference](https://apic.sh/cli/).
 
 ## Wrap Up
 
-apic is at version 0.4 and still moving. To see the most up to date version of the code go to [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic). Crack open a can, run `apic ui --demo`, then `apic init` in a repo of your own. Well done on your first requests fellow hungovercoder!
+apic is at version 0.4 and still moving, and I like it as it is. I'm going to start using it myself, and when I asked Claude whether I should use it in my AWS template API, it said apic would bring significant advantages, not least being a single binary. To see the most up to date version of the code go to [github.com/hungovercoders/apic](https://github.com/hungovercoders/apic). Crack open a can, run `apic ui --demo`, then `apic init` in a repo of your own. Well done on your first requests fellow hungovercoder!
