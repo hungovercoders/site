@@ -1,6 +1,6 @@
 ---
 title: Lightweight API Requests in the Terminal with apic
-date: 2026-12-19
+date: 2026-12-21
 author: dataGriff
 description: apic is a small Go CLI I built to run plain .http files from the terminal, CI or an AI agent, inspired by Harlequin
 tags:
@@ -8,7 +8,7 @@ tags:
   - API
   - CLI
 image:
-  path: /assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/link.png
+  path: /assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/link.png
 ---
 
 I enjoyed using [Harlequin](https://harlequin.sh) so much that I wanted a tool like it for APIs, one that was CLI and agent first. So I built [apic](https://apic.sh), one static binary that runs API requests from plain `.http` files in the terminal, in CI or from an AI agent.
@@ -31,7 +31,7 @@ Read on fellow hungovercoder.
 
 ## Where It Sits
 
-![A flow from left to right. On the left is one box, your .http files, plain text requests kept in git. Four arrows leave it to a column of four boxes in the middle. The top box is your editor, VS Code or JetBrains, which sends a request with one click. The other three sit on a band labelled apic, one static binary. They are apic ui, a terminal UI for people, apic run and apic test, for scripts and CI with JSON output and exit codes, and apic mcp, which gives an AI agent the requests as tools. An arrow leaves each of the four middle boxes to a single box on the right, your API, which gets the same request whoever sends it](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/where-apic-sits.svg)
+![A flow from left to right. On the left is one box, your .http files, plain text requests kept in git. Four arrows leave it to a column of four boxes in the middle. The top box is your editor, VS Code or JetBrains, which sends a request with one click. The other three sit on a band labelled apic, one static binary. They are apic ui, a terminal UI for people, apic run and apic test, for scripts and CI with JSON output and exit codes, and apic mcp, which gives an AI agent the requests as tools. An arrow leaves each of the four middle boxes to a single box on the right, your API, which gets the same request whoever sends it](/assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/where-apic-sits.svg)
 
 A `.http` file is a text file with the request written out as it goes over the wire. [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) and the [JetBrains HTTP Client](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html) send one with a click. apic runs the same files from a terminal, a pipeline and an agent, so the requests are written once.
 
@@ -57,7 +57,7 @@ apic ui --demo
 
 It serves a fake API inside the same process and opens the UI on it. Quitting shuts the server down and removes the temporary project.
 
-![The apic terminal UI on the demo project: a list of 24 requests grouped by file on the left, each with a tick, its method, name, status code and timing, with file names in amber. On the right is the response tab showing the request sent to localhost and the JSON that came back, and the status line at the bottom reads 1 failed, 23 passed](/assets/2026-12-19-lightweight-api-requests-in-the-terminal-with-apic/apic_ui.svg)
+![The apic terminal UI on the demo project: a list of 24 requests grouped by file on the left, each with a tick, its method, name, status code and timing, with file names in amber. On the right is the response tab showing the request sent to localhost and the JSON that came back, and the status line at the bottom reads 1 failed, 23 passed](/assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/apic_ui.svg)
 
 Requests are on the left, grouped by file. The response, the checks, the session and the history are on the right. Press enter to send a request.
 
