@@ -13,7 +13,7 @@ Site-wide defaults under `/*`:
 - `X-Frame-Options: DENY` + CSP `frame-ancestors 'none'`
 - `X-Content-Type-Options: nosniff`
 - `Cross-Origin-Opener-Policy: same-origin`
-- `Cross-Origin-Resource-Policy: same-origin` (with `/og-image.png` overridden to `cross-origin` so social platforms can embed the share image)
+- `Cross-Origin-Resource-Policy: same-origin`. This covers the share images too (`/og-image.png` and `/assets/<slug>/link.png`); there is no override. Link previews are fetched by the platform's servers, which the header does not restrict. It only stops another site embedding the image in a browser
 - `Permissions-Policy` — denies geolocation, camera, microphone, and opts out of FLoC/Topics via `interest-cohort=()`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 

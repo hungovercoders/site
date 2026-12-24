@@ -9,13 +9,15 @@ const PUBLIC_DIR = join(__dirname, '..', 'public');
 const LOGO_PATH = join(PUBLIC_DIR, 'favicon.png');
 const PORTRAIT_PATH = join(PUBLIC_DIR, 'assets', 'datagriff.png');
 
-const usage = `Usage: node scripts/generate-share-image.mjs <slug> <title> [tagline]
+const usage = `Usage: node scripts/generate-share-image.mjs <slug> <title> [tagline] [out]
   slug    e.g. 2026-05-25-building-a-film-picker-with-claude-code
   title   the post title (will be wrapped at ~22 chars per line)
   tagline optional one-liner under the title (else "by dataGriff")
-Writes to public/assets/<slug>/link.png at 1200x630.`;
+  out     optional output path under public/ (else assets/<slug>/link.png);
+          the site-wide card is written with out = og-image.png
+Writes a 1200x630 PNG.`;
 
-const [, , slug, title, tagline = 'by dataGriff'] = process.argv;
+const [, , slug, title, tagline = 'by dataGriff', out] = process.argv;
 if (!slug || !title) {
 	console.error(usage);
 	process.exit(1);
@@ -116,8 +118,7 @@ const svg = `<?xml version="1.0" encoding="UTF-8"?>
   <text x="1140" y="580" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#606f9f" letter-spacing="1">hungovercoders.com</text>
 </svg>`;
 
-const outDir = join(PUBLIC_DIR, 'assets', slug);
-const outPath = join(outDir, 'link.png');
-await mkdir(outDir, { recursive: true });
+const outPath = out ? join(PUBLIC_DIR, out) : join(PUBLIC_DIR, 'assets', slug, 'link.png');
+await mkdir(dirname(outPath), { recursive: true });
 await sharp(Buffer.from(svg)).png().toFile(outPath);
 console.log(`wrote ${outPath} (1200x630)`);
