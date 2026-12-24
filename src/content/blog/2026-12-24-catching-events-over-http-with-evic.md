@@ -2,7 +2,7 @@
 title: Catching Events over HTTP with evic
 date: 2026-12-24
 author: dataGriff
-description: evic is a small Go CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, so a test can say a command caused an event
+description: evic is a small Go CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, shown here on a Christmas present wrapping workshop
 tags:
   - evic
   - Events
@@ -13,6 +13,8 @@ image:
 ---
 
 evic is my new CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, so a test can say "this command caused that event" with nothing more than curl.
+
+I'm writing this on Christmas Eve, after a day of Christmas shopping, wrapping presents, eating cheese and bread and sharing treats with the dog. So the example later in this post is a present wrapping workshop.
 
 It is the events half of [apic](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic). apic sends the request, evic says which events the request caused, and a feature file can check both.
 
@@ -256,54 +258,54 @@ That writes three skills, on using evic, on designing events and on securing the
 
 When you are done with the demo, press Ctrl+C in the first terminal and delete the `shop` folder.
 
-## Now Do It on Your Own Events
+## Now Wrap Your Own Events
 
 evic needs to know two things about your events. It needs their contract, if you want payloads checked, and it needs where to listen.
 
 ### 1. Write the Contract
 
-Make a folder for the service and put an AsyncAPI 3 document in it. Here is one for a taproom that publishes an event for every beer poured:
+Make a folder for the service and put an AsyncAPI 3 document in it. Here is one for a workshop that publishes an event for every present wrapped:
 
 ```bash
-mkdir -p taproom/asyncapi && cd taproom
+mkdir -p workshop/asyncapi && cd workshop
 ```
 
 <details>
-<summary>asyncapi/taproom.yaml</summary>
+<summary>asyncapi/workshop.yaml</summary>
 
 ```yaml
 asyncapi: 3.0.0
 info:
-  title: Taproom events
+  title: Workshop events
   version: 1.0.0
 channels:
-  taproom:
-    address: taproom
+  workshop:
+    address: workshop
     messages:
-      BeerPoured:
-        $ref: "#/components/messages/BeerPoured"
+      PresentWrapped:
+        $ref: "#/components/messages/PresentWrapped"
 operations:
-  publishTaproom:
+  publishWorkshop:
     action: send
     channel:
-      $ref: "#/channels/taproom"
+      $ref: "#/channels/workshop"
 components:
   messages:
-    BeerPoured:
-      summary: A beer was poured.
+    PresentWrapped:
+      summary: A present was wrapped.
       payload:
         type: object
-        required: [pourId, beer, abv]
+        required: [presentId, gift, weightKg]
         properties:
-          pourId:
+          presentId:
             type: string
-          beer:
+          gift:
             type: string
-          abv:
+          weightKg:
             type: number
       examples:
-        - name: A pint of Hazy Morning
-          payload: { pourId: pour-1, beer: Hazy Morning, abv: 5.4 }
+        - name: A bag of treats for the dog
+          payload: { presentId: present-1, gift: Dog treats, weightKg: 0.4 }
 ```
 
 </details>
@@ -318,7 +320,7 @@ evic check --contracts ./asyncapi
 checked 1 document, 1 message: no problems
 ```
 
-### 2. Deliver an Event by Hand
+### 2. Deliver a Present by Hand
 
 Start evic with the contract. With no bus named, it takes events over HTTP:
 
@@ -326,27 +328,27 @@ Start evic with the contract. With no bus named, it takes events over HTTP:
 evic serve --contracts ./asyncapi
 ```
 
-In a second terminal, deliver two `BeerPoured` events as CloudEvents. The second has its strength as a word:
+In a second terminal, deliver two `PresentWrapped` events as CloudEvents. The second has its weight as a word:
 
 ```bash
 curl -s -X POST http://127.0.0.1:4010/v1/ingest \
   -H 'Content-Type: application/cloudevents+json' \
-  -d '{"specversion":"1.0","id":"e-1","type":"BeerPoured","source":"taproom","data":{"pourId":"pour-7","beer":"Hazy Morning","abv":5.4}}'
+  -d '{"specversion":"1.0","id":"e-1","type":"PresentWrapped","source":"workshop","data":{"presentId":"present-7","gift":"Cheese board","weightKg":1.2}}'
 
 curl -s -X POST http://127.0.0.1:4010/v1/ingest \
   -H 'Content-Type: application/cloudevents+json' \
-  -d '{"specversion":"1.0","id":"e-2","type":"BeerPoured","source":"taproom","data":{"pourId":"pour-8","beer":"Hazy Morning","abv":"strong"}}'
+  -d '{"specversion":"1.0","id":"e-2","type":"PresentWrapped","source":"workshop","data":{"presentId":"present-8","gift":"Sourdough loaf","weightKg":"heavy"}}'
 ```
 
 Each answers `{"accepted":1}`. Ask what evic made of them:
 
 ```bash
-curl -s 'http://127.0.0.1:4010/v1/events?type=BeerPoured' | jq -c '.events[] | {id, valid, errors}'
+curl -s 'http://127.0.0.1:4010/v1/events?type=PresentWrapped' | jq -c '.events[] | {id, valid, errors}'
 ```
 
 ```text
 {"id":"e-1","valid":true,"errors":[]}
-{"id":"e-2","valid":false,"errors":[{"path":"data.abv","message":"type: strong has type \"string\", want \"number\""}]}
+{"id":"e-2","valid":false,"errors":[{"path":"data.weightKg","message":"type: heavy has type \"string\", want \"number\""}]}
 ```
 
 Stop evic with Ctrl+C. What it heard was only ever in memory, so it is gone.
@@ -356,11 +358,11 @@ Stop evic with Ctrl+C. What it heard was only ever in memory, so it is gone.
 Your service publishes to a bus, so tell evic which one. Each of these is `evic serve` with one more flag, and the API your tests call is the same for all of them:
 
 ```bash
-evic serve --bus taproom                                        # Amazon EventBridge
-evic serve --sns arn:aws:sns:eu-west-2:123456789012:taproom     # Amazon SNS
-evic serve --kafka localhost:9092 --topic taproom               # Kafka
-evic serve --nats nats://localhost:4222 --subject 'taproom.>'   # NATS
-evic serve --rabbitmq amqp://localhost --exchange taproom       # RabbitMQ
+evic serve --bus workshop                                        # Amazon EventBridge
+evic serve --sns arn:aws:sns:eu-west-2:123456789012:workshop     # Amazon SNS
+evic serve --kafka localhost:9092 --topic workshop               # Kafka
+evic serve --nats nats://localhost:4222 --subject 'workshop.>'   # NATS
+evic serve --rabbitmq amqp://localhost --exchange workshop       # RabbitMQ
 ```
 
 The [getting started](https://evic.sh/getting-started/#listen-on-a-bus) page says what each one creates on the bus and what it needs, and it covers Cloudflare Queues too.
@@ -373,18 +375,18 @@ If the service doesn't exist yet, `evic mock` publishes events made from the con
 evic mock --contracts ./asyncapi --every 0
 ```
 
-From the second terminal, ask for a `BeerPoured` with a `pourId` of your choosing, then ask evic for it:
+From the second terminal, ask for a `PresentWrapped` with a `presentId` of your choosing, then ask evic for it:
 
 ```bash
-curl -s -d '{"type":"BeerPoured","data":{"pourId":"pour-42"}}' http://127.0.0.1:4010/v1/mock
-curl -s 'http://127.0.0.1:4010/v1/events?where=data.pourId:pour-42' | jq -c '.events[] | {type, data, valid}'
+curl -s -d '{"type":"PresentWrapped","data":{"presentId":"present-42"}}' http://127.0.0.1:4010/v1/mock
+curl -s 'http://127.0.0.1:4010/v1/events?where=data.presentId:present-42' | jq -c '.events[] | {type, data, valid}'
 ```
 
 ```text
-{"type":"BeerPoured","data":{"abv":5.4,"beer":"Hazy Morning","pourId":"pour-42"},"valid":true}
+{"type":"PresentWrapped","data":{"gift":"Dog treats","presentId":"present-42","weightKg":0.4},"valid":true}
 ```
 
-The beer and its strength came from the example in the contract. Stop it with Ctrl+C.
+The gift and its weight came from the example in the contract. Stop it with Ctrl+C.
 
 ### 5. Put It in the Pipeline
 
@@ -409,8 +411,8 @@ And the questions:
 
 | Query | What it asks |
 | --- | --- |
-| `type=BeerPoured` | Events of that type |
-| `where=data.pourId:pour-7` | Events with that field |
+| `type=PresentWrapped` | Events of that type |
+| `where=data.presentId:present-7` | Events with that field |
 | `absent=3s` | That none turns up |
 
 ## Sources and Further Reading
@@ -423,4 +425,4 @@ And the questions:
 
 ## Wrap Up
 
-evic is at version 0.2 and still moving. To see the most up to date version of the code go to [github.com/hungovercoders/evic](https://github.com/hungovercoders/evic). Crack open a can, run `evic demo --ui`, then `evic serve` beside a service of your own. Well done on catching your first events fellow hungovercoder!
+evic is at version 0.2 and still moving. To see the most up to date version of the code go to [github.com/hungovercoders/evic](https://github.com/hungovercoders/evic). Crack open a can, run `evic demo --ui`, then `evic serve` beside a service of your own. Well done on catching your first events, and Merry Christmas fellow hungovercoder!
