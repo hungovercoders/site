@@ -5,5 +5,5 @@ url: https://terminalofterror.com
 status: live
 started: 2025-11-01
 tags: [cli, horror]
-order: 4
+order: 5
 ---
