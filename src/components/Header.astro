@@ -64,6 +64,31 @@ import SocialLinks from './SocialLinks.astro';
 			apply(next);
 		});
 	})();
+	// The menu scrolls sideways when its links do not fit (small phones). Mark
+	// which edges still hide something, so only those edges are faded, and
+	// start with the current page's link in view.
+	(() => {
+		const nav = document.querySelector('.internal-links');
+		if (!nav) return;
+		const mark = () => {
+			const max = nav.scrollWidth - nav.clientWidth;
+			nav.classList.toggle('more-before', nav.scrollLeft > 1);
+			nav.classList.toggle('more-after', nav.scrollLeft < max - 1);
+		};
+		const active = nav.querySelector('a.active');
+		if (active) {
+			const a = active.getBoundingClientRect();
+			const n = nav.getBoundingClientRect();
+			if (a.left < n.left || a.right > n.right) {
+				nav.scrollLeft += a.left - n.left - (n.width - a.width) / 2;
+			}
+		}
+		nav.addEventListener('scroll', mark, { passive: true });
+		if ('ResizeObserver' in window) new ResizeObserver(mark).observe(nav);
+		else window.addEventListener('resize', mark);
+		if (document.fonts) document.fonts.ready.then(mark);
+		mark();
+	})();
 </script>
 <style>
 	header {
@@ -113,8 +138,9 @@ import SocialLinks from './SocialLinks.astro';
 		display: flex;
 		align-items: center;
 		gap: 0.15em;
-		flex: 1 1 auto;
-		min-width: 0;
+		/* Never shrink: a squeezed menu spills its last links under the search
+		   box, where they cannot be clicked. The search box gives way instead. */
+		flex: 1 0 auto;
 	}
 	.internal-links :global(a) {
 		padding: 1.15em 0.6em;
@@ -168,15 +194,50 @@ import SocialLinks from './SocialLinks.astro';
 		display: inline;
 	}
 	.bar > :global(.site-search) {
-		flex: 0 0 auto;
-		min-width: 0;
+		flex: 0 1 auto;
+		min-width: 140px;
 	}
-	@media (max-width: 960px) {
+	/* Brand, six links, search and the tools need about 1080px in one row.
+	   Below that the menu takes a row of its own, under the rest. */
+	@media (max-width: 1100px) {
 		.bar {
 			flex-wrap: wrap;
 			gap: 0 1rem;
 			padding: 0.5rem 0 0;
 		}
+		.bar > :global(.site-search) {
+			margin-left: auto;
+		}
+		.internal-links {
+			order: 3;
+			flex: 0 0 100%;
+			min-width: 0;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.internal-links::-webkit-scrollbar {
+			display: none;
+		}
+		.internal-links :global(a) {
+			padding: 0.75em 0.6em;
+			white-space: nowrap;
+		}
+		/* Fade only an edge that still hides a link (classes set by the script
+		   above), so a link that is fully in view is never greyed out. */
+		.internal-links.more-after {
+			mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+			-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+		}
+		.internal-links.more-before {
+			mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+			-webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+		}
+		.internal-links.more-before.more-after {
+			mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+			-webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+		}
+	}
+	@media (max-width: 960px) {
 		/* The search UI is injected after load. Giving it a row of its own
 		   (flex-basis 100%) and a reserved min-height keeps the header the same
 		   size before and after injection, so nothing below it shifts. */
@@ -185,23 +246,6 @@ import SocialLinks from './SocialLinks.astro';
 			flex-basis: 100%;
 			width: 100%;
 			margin: 0.35rem 0 0.25rem;
-		}
-		.internal-links {
-			order: 3;
-			flex-basis: 100%;
-			overflow-x: auto;
-			scrollbar-width: none;
-			-webkit-overflow-scrolling: touch;
-			/* fade the right edge so it reads as scrollable */
-			mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-			-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-		}
-		.internal-links::-webkit-scrollbar {
-			display: none;
-		}
-		.internal-links :global(a) {
-			padding: 0.75em 0.6em;
-			white-space: nowrap;
 		}
 		.tools {
 			margin-left: auto;
@@ -216,6 +260,18 @@ import SocialLinks from './SocialLinks.astro';
 		}
 		.internal-links {
 			justify-content: flex-start;
+		}
+	}
+	/* Phones: tighten the links so all six fit without scrolling from 360px up.
+	   Narrower screens still scroll, with the edge fades above as the hint. */
+	@media (max-width: 420px) {
+		.internal-links {
+			gap: 0;
+		}
+		.internal-links :global(a) {
+			padding-left: 0.4em;
+			padding-right: 0.4em;
+			font-size: 0.94rem;
 		}
 	}
 </style>
