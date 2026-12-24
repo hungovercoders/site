@@ -27,7 +27,7 @@ const {
 const Heading = headingLevel;
 const tags = showTags ? visibleTags(post.data.tags).slice(0, 4) : [];
 const blurb = excerpt(post.body, excerptLength) || post.data.description;
-const minutes = minutesToRead(post.body);
+const minutes = await minutesToRead(post);
 ---
 
 <a class:list={['post', variant]} href={`/blog/${post.id}/`}>

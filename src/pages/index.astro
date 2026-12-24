@@ -16,6 +16,7 @@ const [featured, ...rest] = posts;
 const recent = rest.slice(0, 3);
 
 const featuredTags = visibleTags(featured?.data.tags).slice(0, 4);
+const featuredMinutes = featured ? await minutesToRead(featured) : undefined;
 
 // Tags are merged case-insensitively here (Azure/azure, API/api) because the
 // tag pages already share a lower-cased slug, so one chip per topic is right.
@@ -869,7 +870,7 @@ const principles = [
 								<span class="pill">Latest</span>
 								<FormattedDate date={featured.data.date} />
 								<span class="dot" aria-hidden="true" />
-								<span>{minutesToRead(featured.body)} min read</span>
+								<span>{featuredMinutes} min read</span>
 							</p>
 							<h3>{featured.data.title}</h3>
 							<p class="desc">{excerpt(featured.body, 220) || featured.data.description}</p>
