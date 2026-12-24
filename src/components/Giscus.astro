@@ -11,7 +11,7 @@ const enabled = Boolean(GISCUS_REPO && GISCUS_REPO_ID && GISCUS_CATEGORY && GISC
 ---
 
 {enabled && (
-	<section class="giscus-block" aria-label="Comments">
+	<section class="giscus-block" aria-label="Comments" data-pagefind-ignore>
 		<h2>Comments</h2>
 		<p class="hint">
 			Backed by <a href={`https://github.com/${GISCUS_REPO}/discussions`} target="_blank" rel="noopener">GitHub Discussions</a> via Giscus. You'll need a GitHub account to post.

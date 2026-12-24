@@ -276,8 +276,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 					}
 				</ol>
 			</nav>
-			<article class="prose" id="main-content">
-				<nav class="lesson-eyebrow" aria-label="Breadcrumb">
+			<article class="prose" id="main-content" data-pagefind-body>
+				<nav class="lesson-eyebrow" aria-label="Breadcrumb" data-pagefind-ignore>
 					<a href="/">Home</a>
 					<span class="sep">›</span>
 					<a href="/training/">Training</a>
@@ -287,7 +287,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 					<span class="crumb-current">{title}</span>
 				</nav>
 				<h1>{title}</h1>
-				<p class="lesson-meta">
+				<p class="lesson-meta" data-pagefind-ignore>
 					Lesson {currentIndex + 1} of {seriesLessons.length}
 					{minutesRead && (
 						<>
@@ -299,7 +299,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 				<hr />
 				{
 					tocHeadings.length > 0 && (
-						<details class="toc-mobile">
+						<details class="toc-mobile" data-pagefind-ignore>
 							<summary>On this page</summary>
 							<ol>
 								{tocHeadings.map((h) => (
@@ -314,7 +314,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 					)
 				}
 				<slot />
-				<nav class="lesson-nav">
+				<nav class="lesson-nav" data-pagefind-ignore>
 					{
 						prev && (
 							<a href={`/training/${prev.data.series}/${lessonSlug(prev)}/`} class="btn prev">

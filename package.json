@@ -46,6 +46,7 @@
     "uuid": "^11.1.1",
     "basic-ftp": "^6.2.3",
     "katex": "^0.18.2",
-    "smol-toml": "^1.9.0"
+    "smol-toml": "^1.9.0",
+    "domutils": "^4.1.0"
   }
 }

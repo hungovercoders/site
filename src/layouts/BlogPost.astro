@@ -281,9 +281,9 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 	<body>
 		<Header />
 		<main class="layout">
-			<article class="prose" id="main-content">
+			<article class="prose" id="main-content" data-pagefind-body>
 				<div class="title">
-					<div class="meta">
+					<div class="meta" data-pagefind-ignore>
 						<FormattedDate date={date} />
 						{minutesRead && (
 							<>
@@ -300,7 +300,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 					</div>
 					<h1>{title}</h1>
 					{displayTags.length > 0 && (
-						<div class="post-tags">
+						<div class="post-tags" data-pagefind-ignore>
 							{displayTags.map((t) => (
 								<a href={`/tags/${t.toLowerCase().replace(/\s+/g, '-')}/`}>{t}</a>
 							))}
@@ -310,7 +310,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 				</div>
 				{
 					tocHeadings.length > 0 && (
-						<details class="toc-mobile">
+						<details class="toc-mobile" data-pagefind-ignore>
 							<summary>On this page</summary>
 							<ol>
 								{tocHeadings.map((h) => (
@@ -326,7 +326,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 				}
 				<slot />
 				{(older || newer) && (
-					<nav class="post-nav" aria-label="More posts">
+					<nav class="post-nav" aria-label="More posts" data-pagefind-ignore>
 						{older && (
 							<a class="older" href={older.href}>
 								<span class="label">&larr; Older</span>
@@ -341,7 +341,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 						)}
 					</nav>
 				)}
-				<a class="all-posts" href="/blog">All posts &rarr;</a>
+				<a class="all-posts" href="/blog" data-pagefind-ignore>All posts &rarr;</a>
 				<Giscus />
 			</article>
 			{
