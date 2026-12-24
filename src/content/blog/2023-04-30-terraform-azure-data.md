@@ -15,7 +15,7 @@ I am quite often creating various data assets like data lake storage, databricks
 
 ## Pre-Requisites
 
-- You'll need an [azure subscription](portal.azure.com) to host your data infrastructure and be an owner at the subscription level.
+- You'll need an [azure subscription](https://portal.azure.com) to host your data infrastructure and be an owner at the subscription level.
 - You'll need an IDE like [visual studio code](https://code.visualstudio.com/).
 - You'll need to install [terraform](https://developer.hashicorp.com/terraform/downloads).
 - You'll need a [github account](https://github.com/) for source control and deployment with github actions.
