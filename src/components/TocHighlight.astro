@@ -1,0 +1,101 @@
+---
+// Keeps the "On this page" lists in step with what is being read. Shared by
+// the blog post and training lesson layouts, which mark their contents links
+// with data-toc-slug and their headings as article.prose h2[id].
+---
+
+<script>
+	// The line a heading has to cross, measured from the top of the window,
+	// before its section counts as the one being read.
+	const READING_LINE = 120;
+
+	const headings = Array.from(document.querySelectorAll<HTMLElement>('article.prose h2[id]'));
+	const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-toc-slug]'));
+
+	if (headings.length > 0 && links.length > 0) {
+		let active = '';
+		// The entry last chosen from the list, or named in the address. It only
+		// matters at the foot of the page, where the last sections cannot scroll
+		// up to the reading line.
+		let chosen = '';
+
+		const setActive = (slug: string) => {
+			if (slug === active) return;
+			active = slug;
+			links.forEach((link) => {
+				const on = link.dataset.tocSlug === slug;
+				link.classList.toggle('active', on);
+				if (on) link.setAttribute('aria-current', 'location');
+				else link.removeAttribute('aria-current');
+			});
+			// The side list scrolls on its own on a long page. Move it, and only
+			// it, when the active entry is out of sight.
+			const list = document.querySelector<HTMLElement>('aside.toc');
+			const entry = list?.querySelector<HTMLElement>('a.active');
+			if (!list || !entry) return;
+			const box = list.getBoundingClientRect();
+			const row = entry.getBoundingClientRect();
+			if (row.top < box.top) list.scrollTop -= box.top - row.top + 8;
+			else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + 8;
+		};
+
+		// Position, not an IntersectionObserver: an observer only reports a
+		// heading that enters or leaves its band, so a click on an entry or a
+		// jump to the top went past it and left the old entry highlighted.
+		const update = () => {
+			const passed = headings.filter((h) => h.getBoundingClientRect().top <= READING_LINE);
+			let current = passed.length > 0 ? passed[passed.length - 1] : headings[0];
+			const page = document.documentElement;
+			const atFoot = window.innerHeight + window.scrollY >= page.scrollHeight - 2;
+			const picked = atFoot ? headings.find((h) => h.id === chosen) : undefined;
+			if (picked) {
+				const top = picked.getBoundingClientRect().top;
+				if (top > READING_LINE && top < window.innerHeight) current = picked;
+			}
+			setActive(current.id);
+		};
+
+		let queued = false;
+		const schedule = () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(() => {
+				queued = false;
+				update();
+			});
+		};
+
+		links.forEach((link) => {
+			link.addEventListener('click', () => {
+				chosen = link.dataset.tocSlug ?? '';
+				// Close the phone list before the jump, so the heading is measured
+				// where it will be once the list above it has folded away.
+				link.closest('details')?.removeAttribute('open');
+				schedule();
+			});
+		});
+		const forget = () => {
+			chosen = '';
+		};
+		window.addEventListener('wheel', forget, { passive: true });
+		window.addEventListener('touchmove', forget, { passive: true });
+		window.addEventListener('keydown', forget);
+		window.addEventListener('hashchange', () => {
+			chosen = decodeURIComponent(location.hash.slice(1));
+			schedule();
+		});
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+		window.addEventListener('load', schedule);
+
+		chosen = decodeURIComponent(location.hash.slice(1));
+		update();
+	}
+</script>
+
+<style is:global>
+	/* A heading reached from the contents list sits clear of the top edge. */
+	article.prose :is(h2, h3, h4)[id] {
+		scroll-margin-top: 1.25rem;
+	}
+</style>

@@ -6,6 +6,7 @@ import CodeCopyButtons from '../components/CodeCopyButtons.astro';
 import ImageZoom from '../components/ImageZoom.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import TocHighlight from '../components/TocHighlight.astro';
 
 interface Props {
 	title: string;
@@ -73,12 +74,16 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 				line-height: 1.3;
 			}
 			.sidebar ol li a:hover {
-				color: rgb(var(--accent));
+				color: var(--accent);
 			}
 			.sidebar ol li a.active {
-				background: rgb(var(--accent));
+				background: var(--accent);
 				color: white;
 				font-weight: 600;
+			}
+			/* The dark-mode accent is pale, so white text on it is too faint. */
+			:global([data-theme='dark']) .sidebar ol li a.active {
+				color: rgb(var(--surface));
 			}
 			.prose {
 				flex: 1;
@@ -129,14 +134,14 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 					background 0.15s ease;
 			}
 			.toc ol li a:hover {
-				color: rgb(var(--accent));
-				background: rgba(35, 55, 255, 0.04);
+				color: var(--accent);
+				background: color-mix(in srgb, var(--accent) 5%, transparent);
 			}
 			.toc ol li a.active {
-				color: rgb(var(--accent));
+				color: var(--accent);
 				font-weight: 600;
-				border-left-color: rgb(var(--accent));
-				background: rgba(35, 55, 255, 0.06);
+				border-left-color: var(--accent);
+				background: color-mix(in srgb, var(--accent) 9%, transparent);
 			}
 			.toc-mobile {
 				display: none;
@@ -180,10 +185,10 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 				border-radius: 4px;
 			}
 			.toc-mobile ol li a:hover {
-				color: rgb(var(--accent));
+				color: var(--accent);
 			}
 			.toc-mobile ol li a.active {
-				color: rgb(var(--accent));
+				color: var(--accent);
 				font-weight: 600;
 			}
 			.lesson-nav {
@@ -351,46 +356,6 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 		<Footer />
 		<CodeCopyButtons />
 		<ImageZoom />
-		<script>
-			// Active-section highlighting for the per-page Table of Contents.
-			// Watches every h2 in the prose; the topmost one inside the
-			// rootMargin band wins. Updates both the sticky sidebar and the
-			// inline collapsible ToC since they share data-toc-slug values.
-			const headingEls = Array.from(document.querySelectorAll<HTMLElement>('article.prose h2[id]'));
-			const tocLinks = Array.from(
-				document.querySelectorAll<HTMLAnchorElement>('a[data-toc-slug]')
-			);
-			if (headingEls.length > 0 && tocLinks.length > 0) {
-				const setActive = (slug: string) => {
-					tocLinks.forEach((link) => {
-						link.classList.toggle('active', link.dataset.tocSlug === slug);
-					});
-				};
-				const observer = new IntersectionObserver(
-					(entries) => {
-						const visible = entries
-							.filter((entry) => entry.isIntersecting)
-							.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-						if (visible.length > 0) {
-							setActive(visible[0].target.id);
-							return;
-						}
-						// Fallback: pick the last heading whose top is above the
-						// viewport's reading band so something is always highlighted.
-						const passed = headingEls.filter((h) => h.getBoundingClientRect().top < 100);
-						if (passed.length > 0) {
-							setActive(passed[passed.length - 1].id);
-						}
-					},
-					{ rootMargin: '-80px 0px -70% 0px' }
-				);
-				headingEls.forEach((h) => observer.observe(h));
-				// Initialise on load — pick whichever heading is closest to the
-				// top of the viewport so something is highlighted before scroll.
-				const initial = headingEls.find((h) => h.getBoundingClientRect().top >= 0);
-				if (initial) setActive(initial.id);
-				else if (headingEls.length > 0) setActive(headingEls[0].id);
-			}
-		</script>
+		<TocHighlight />
 	</body>
 </html>
