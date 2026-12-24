@@ -14,11 +14,11 @@ image:
 
 evic is my new CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, so a test can say "this command caused that event" with nothing more than curl.
 
-I'm writing this on Christmas Eve, after a day of Christmas shopping, wrapping presents, eating cheese and bread and sharing treats with the dog. So the example later in this post is a present wrapping workshop.
+I'm writing this on Christmas Eve, after a day of Christmas shopping, wrapping presents, eating cheese and bread and sharing treats with the dog.
 
-It is the events half of [apic](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic). apic sends the request, evic says which events the request caused, and a feature file can check both.
+evic is the events half of [apic](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic), which sends the request that causes them.
 
-This post is a quick tour on the made-up payments service that ships inside the binary, then the same steps on events of your own. For the detail, go to the [evic docs](https://evic.sh) or [the course](https://evic.sh/learn/).
+This post is a quick tour on the made-up payments service that ships inside the binary, then the same steps on a present wrapping workshop of your own. For the detail, go to the [evic docs](https://evic.sh) or [the course](https://evic.sh/learn/).
 
 Read on fellow hungovercoder.
 
@@ -28,7 +28,7 @@ Read on fellow hungovercoder.
 - [apic](https://apic.sh), for the section that writes a test
 - For the last section, a service of your own that publishes events, or an idea for one
 
-## Where It Sits
+## Where It Listens
 
 ![A flow from left to right. On the left is a box, your service, which publishes events. An arrow labelled events leads to a second box, a bus or a webhook, listing EventBridge, SNS, Kafka, NATS, RabbitMQ and Cloudflare Queues. An arrow labelled listens leads to the third box, evic, one static binary, which keeps the events in memory and checks each payload against its AsyncAPI contract. Three arrows labelled HTTP leave evic to a column of three boxes on the right that ask it questions. They are curl or any HTTP client, apic test, where a feature asks for an event, and an AI agent, through evic mcp](/assets/2026-12-24-catching-events-over-http-with-evic/where-evic-sits.svg)
 
@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/hungovercoders/evic/main/install.sh
 
 Windows, packages, the Docker image and the GitHub Action are on the [getting started](https://evic.sh/getting-started/#install) page.
 
-## The Thirty Second Look
+## Watch Them Arrive
 
 Before any setup, run this:
 
@@ -67,6 +67,8 @@ The remaining commands ask questions from a second terminal, so run the demo wit
 ```bash
 evic demo
 ```
+
+After a line saying where it is listening, it prints:
 
 ```text
 validating: PaymentFailed, PaymentRefunded, PaymentRequested, PaymentSettled
@@ -173,7 +175,7 @@ The demo checks every payload against a built-in [AsyncAPI](https://www.asyncapi
 
 Your own contracts go in with `--contracts`, which the last section of this post uses.
 
-## Tests in Plain English
+## Say It in a Feature
 
 The [apic post](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/#tests-in-plain-english) ran requests as tests written in Gherkin. evic's API is plain HTTP, so apic can ask it like any other API, and evic writes the requests for you:
 
@@ -246,9 +248,9 @@ Scenario: Settling a payment publishes PaymentSettled
 
 `I am watching for events` is another of the four requests. The two middle steps are requests to your own API, in your own `.http` file. The [payments example](https://github.com/hungovercoders/evic/tree/main/examples/payments) in evic's repo is this, whole and runnable.
 
-## An Agent Can Ask Too
+## Agents Ask the Same Way
 
-`evic ui` is the only interactive command. The others take `--json`, and the API is plain HTTP, so an agent that can run curl can already ask. To set a project up for one:
+`evic ui` is the only interactive command. The others take `--json`, and the API is plain HTTP, so an agent that can run curl can already ask. To set a project up for one, run this in the project:
 
 ```bash
 evic init --agents
