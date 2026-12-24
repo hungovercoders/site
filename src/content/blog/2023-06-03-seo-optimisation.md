@@ -10,7 +10,7 @@ image:
 ---
 
 
-I realised not enough people were coding under the influence and visiting the hungovercoders website. I simply could not understand why not everyone in the world was coming to this awesome site. I heard the letters SEO and thought - what's occurring? A quick test found that the SEO score of the site was under 20%. Here is what I found out to improve the SEO of [www.hungovercoders.com](www.hungovercoders.com) and [blog.hungovercoders.com](blog.hungovercoders.com)!
+I realised not enough people were coding under the influence and visiting the hungovercoders website. I simply could not understand why not everyone in the world was coming to this awesome site. I heard the letters SEO and thought - what's occurring? A quick test found that the SEO score of the site was under 20%. Here is what I found out to improve the SEO of [www.hungovercoders.com](/) and [blog.hungovercoders.com](/blog/)!
 
 I may have been on Barry Island when I thought of the title of this blog post and nothing [ChatGPT](https://chat.openai.com/) was going to say was going to make me change that.
 
@@ -25,7 +25,7 @@ I may have been on Barry Island when I thought of the title of this blog post an
 
 ## Importance of Meta Tags
 
-Meta tags are pieces of html at the top of a webpage. Each of them contributes in different ways to search engine optimisation and how text or images appear in links. If you navigate to [www.hungovercoders.com](www.hungovercoders.com), then right-click and view page source, you will see the HTML and something that looks like the below in the head. I've removed the css links and the google tag manager scripts from html - but these would be at the end - just to focus on the importance of this meta section.
+Meta tags are pieces of html at the top of a webpage. Each of them contributes in different ways to search engine optimisation and how text or images appear in links. If you navigate to [www.hungovercoders.com](/), then right-click and view page source, you will see the HTML and something that looks like the below in the head. I've removed the css links and the google tag manager scripts from html - but these would be at the end - just to focus on the importance of this meta section.
 
 ```html
 <!doctype html>
@@ -187,7 +187,7 @@ nslookup hungovercoders.com
 
 ## Create a Sitemap
 
-One of the things that came our of using [Seobility](https://www.seobility.net) and exploring [Google Search Console](https://search.google.com/search-console) was that a sitemap could be useful. A sitemap just being a file in XML that represents the pages of your website. I found and utilised the tool [XML-Sitemaps](https://www.xml-sitemaps.com/) to generate these for now. Crawlers will now find a sitemap at [www.hungovercoders.com/sitemap.xml](www.hungovercoders.com/sitemap.xml) and [blog.hungovercoders.com/sitemap.xml](blog.hungovercoders.com/sitemap.xml) which should assist in them understanding the website content so improving search engine optimisation.
+One of the things that came our of using [Seobility](https://www.seobility.net) and exploring [Google Search Console](https://search.google.com/search-console) was that a sitemap could be useful. A sitemap just being a file in XML that represents the pages of your website. I found and utilised the tool [XML-Sitemaps](https://www.xml-sitemaps.com/) to generate these for now. Crawlers will now find a sitemap at [www.hungovercoders.com/sitemap.xml](/sitemap-index.xml) and [blog.hungovercoders.com/sitemap.xml](/sitemap-index.xml) which should assist in them understanding the website content so improving search engine optimisation.
 
 e.g.
 
@@ -224,7 +224,7 @@ I have now uploaded a sitemap to google search console and you can also see:
 
 ## Manual ChatGPT Usage
 
-And so it begins... yes during this process I needed to generate content for my landing pages quite quickly on [www.hungovercoders.com](www.hungovercoders.com) and [blog.hungovercoders.com](blog.hungovercoders.com). This became a lot of fun as I started putting [ChatGPT](https://chat.openai.com/) through its paces to help me. For example I could start of with some content like this for the blog landing page.
+And so it begins... yes during this process I needed to generate content for my landing pages quite quickly on [www.hungovercoders.com](/) and [blog.hungovercoders.com](/blog/). This became a lot of fun as I started putting [ChatGPT](https://chat.openai.com/) through its paces to help me. For example I could start of with some content like this for the blog landing page.
 
 "A website that has technical blog posts that use fun topics such as beer, geek, food, film and music for inspiration"
 
@@ -236,7 +236,7 @@ Once I started playing with this I also realised I could use it to optimise my m
 
 ![ChatGPT Meta Tags](/assets/2023-06-03-seo-optimisation/chatgpt-meta-tags.png)
 
-The current content on [www.hungovercoders.com](www.hungovercoders.com) and [blog.hungovercoders.com](blog.hungovercoders.com) are a combination of a few beers and my first foray into prompt engineering... I hope this will only get better and that I only use the robots for good, not evil.
+The current content on [www.hungovercoders.com](/) and [blog.hungovercoders.com](/blog/) are a combination of a few beers and my first foray into prompt engineering... I hope this will only get better and that I only use the robots for good, not evil.
 
 ## Future Thoughts
 

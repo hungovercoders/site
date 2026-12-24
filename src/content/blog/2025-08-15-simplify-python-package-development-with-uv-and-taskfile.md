@@ -89,7 +89,7 @@ Uv will automatically create a virtual environment for you (woop! woop!) and cre
 
 ### Convert the Package into a CLI
 
-Next we're going to convert the package into a CLI. Keeping this simple for the demo we'll leverage the simple greetings package laid out in [packaging python]() - [creating and packaging command-line tools](https://packaging.python.org/en/latest/guides/creating-command-line-tools/), and tweak it to make it slightly simpler. The package will leverage the [typer](https://typer.tiangolo.com/) library which makes creating a CLI tool even easier.
+Next we're going to convert the package into a CLI. Keeping this simple for the demo we'll leverage the simple greetings package laid out in [packaging python](https://packaging.python.org/) - [creating and packaging command-line tools](https://packaging.python.org/en/latest/guides/creating-command-line-tools/), and tweak it to make it slightly simpler. The package will leverage the [typer](https://typer.tiangolo.com/) library which makes creating a CLI tool even easier.
 
 First create a `greetings.py` file and add the following code
 

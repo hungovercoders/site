@@ -1,11 +1,13 @@
 // Helpers shared by the listing pages (home, blog, tags).
-import readingTime from 'reading-time';
+import { render, type CollectionEntry } from 'astro:content';
 
-// Collapsed <details> blocks are left out, as they are on the post's own page
-// (scripts/remark-reading-time.mjs): code a reader has to open is not reading.
-export function minutesToRead(body?: string): number {
-	const read = (body ?? '').replace(/<details[\s>][\s\S]*?<\/details>/g, '');
-	return Math.max(1, Math.round(readingTime(read).minutes));
+// The figure a listing shows is the one the post's own page shows: both read
+// what scripts/remark-reading-time.mjs worked out from the parsed post.
+// Counting the raw markdown here instead counted link targets and image paths
+// as words, so a listing could say 12 minutes and the post 10.
+export async function minutesToRead(post: CollectionEntry<'blog'>): Promise<number> {
+	const { remarkPluginFrontmatter } = await render(post);
+	return remarkPluginFrontmatter.minutesRead;
 }
 
 export const tagSlug = (tag: string) => tag.toLowerCase().replace(/\s+/g, '-');
