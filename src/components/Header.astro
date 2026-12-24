@@ -167,7 +167,7 @@ import SocialLinks from './SocialLinks.astro';
 	[data-theme='dark'] .theme-toggle .icon-moon {
 		display: inline;
 	}
-	.bar > :global(#search) {
+	.bar > :global(.site-search) {
 		flex: 0 0 auto;
 		min-width: 0;
 	}
@@ -180,7 +180,7 @@ import SocialLinks from './SocialLinks.astro';
 		/* The search UI is injected after load. Giving it a row of its own
 		   (flex-basis 100%) and a reserved min-height keeps the header the same
 		   size before and after injection, so nothing below it shifts. */
-		.bar > :global(#search) {
+		.bar > :global(.site-search) {
 			order: 2;
 			flex-basis: 100%;
 			width: 100%;

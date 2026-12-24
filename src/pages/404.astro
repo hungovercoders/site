@@ -41,10 +41,16 @@ import { SITE_TITLE } from '../consts';
 				display: flex;
 				justify-content: center;
 				margin: 0 auto var(--space-6);
+				text-align: left; /* the page centres its text; search results should not */
 			}
-			.search-wrap :global(#search) {
+			.search-wrap :global(.site-search) {
 				width: 360px;
 				max-width: 100%;
+			}
+			.search-wrap :global(.pagefind-ui__drawer) {
+				left: 0;
+				right: auto;
+				width: 100%;
 			}
 			.grid {
 				display: grid;
@@ -97,7 +103,7 @@ import { SITE_TITLE } from '../consts';
 				That URL doesn't ring a bell. Probably renamed, possibly never existed, definitely not here now.
 				Try a search or one of the doors below.
 			</p>
-			<div class="search-wrap"><Search /></div>
+			<div class="search-wrap"><Search id="search-404" /></div>
 			<div class="grid">
 				<a class="card" href="/blog">
 					<h3>Blog →</h3>
@@ -113,7 +119,7 @@ import { SITE_TITLE } from '../consts';
 				</a>
 				<a class="card" href="/tags">
 					<h3>Tags →</h3>
-					<p>Browse by topic — find the one that scratches the itch.</p>
+					<p>Browse by topic and find the one that scratches the itch.</p>
 				</a>
 			</div>
 		</main>

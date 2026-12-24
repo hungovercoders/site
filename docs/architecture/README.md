@@ -50,6 +50,10 @@ To add a new training series: create `learn.<topic>` following the `content/` + 
 
 Pagefind indexes `dist/client/**/*.html` at the end of every build, writing to `dist/client/pagefind/`. The site loads the generated pagefind UI assets from `BaseHead.astro` and wires up the Default UI in `src/components/Search.astro`.
 
+Only content marked `data-pagefind-body` is indexed: the `<article>` in `BlogPost.astro` and `TrainingLesson.astro`, and the `<main>` of `/about` and `/projects`. Listing pages (home, `/blog`, `/tags`) are left out on purpose, since they repeat post titles and would crowd the posts out of the results. Chrome inside an indexed region that is not content (contents list, older and newer links, comments) carries `data-pagefind-ignore`. A new page type has to opt in with `data-pagefind-body` to be searchable.
+
+`Search.astro` takes an `id` prop (default `search`) and each instance mounts on its own element, so a page can carry more than one box: the header has one everywhere and the 404 page adds a second in its body. Pagefind reads its index through WebAssembly, which is why `script-src` in `public/_headers` carries `'wasm-unsafe-eval'` (see [`docs/security/CSP_EXCEPTIONS.md`](../security/CSP_EXCEPTIONS.md)).
+
 ## Routing
 
 - `/` — home (`src/pages/index.astro`)

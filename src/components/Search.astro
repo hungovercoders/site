@@ -1,46 +1,67 @@
-<div id="search" style="--pagefind-ui-scale: 0.6"></div>
+---
+// One search box. The header has one on every page and the 404 page adds a
+// second in its body, so each instance takes its own id and mounts itself.
+interface Props {
+	id?: string;
+}
+
+const { id = 'search' } = Astro.props;
+---
+
+<div id={id} class="site-search" data-site-search style="--pagefind-ui-scale: 0.6"></div>
 <script is:inline>
-  window.addEventListener('DOMContentLoaded', async () => {
-    await import('/pagefind/pagefind-ui.js');
-    new PagefindUI({ element: '#search', showSubResults: true });
-    const input = document.querySelector('#search input');
-    if (input) input.setAttribute('aria-label', 'Search the site');
-  });
+	// Emitted once per <Search />, so it has to be safe to run more than once:
+	// each run mounts only the boxes that nothing has claimed yet.
+	(() => {
+		const mount = async () => {
+			const boxes = [...document.querySelectorAll('[data-site-search]:not([data-mounted])')];
+			if (boxes.length === 0) return;
+			boxes.forEach((box) => box.setAttribute('data-mounted', ''));
+			await import('/pagefind/pagefind-ui.js');
+			boxes.forEach((box) => {
+				new PagefindUI({ element: `#${CSS.escape(box.id)}`, showSubResults: true });
+				const input = box.querySelector('input');
+				if (input) input.setAttribute('aria-label', 'Search the site');
+			});
+		};
+		if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', mount);
+		else mount();
+	})();
 </script>
 <style is:global>
-  #search {
-    width: 220px;
-    min-height: 38px; /* reserve the input's height so the late-loading UI doesn't shift the page */
-    position: relative;
-    --pagefind-ui-primary: var(--accent);
-    --pagefind-ui-text: rgb(var(--gray-dark));
-    --pagefind-ui-background: rgb(var(--surface));
-    --pagefind-ui-border: rgb(var(--gray-light));
-    --pagefind-ui-tag: rgb(var(--gray-light));
-  }
-  #search .pagefind-ui__drawer {
-    position: absolute !important;
-    top: 100%;
-    right: 0;
-    z-index: 100;
-    background: rgb(var(--surface));
-    border: 1px solid rgb(var(--gray-light));
-    border-radius: 4px;
-    width: 400px;
-    max-width: 90vw;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-  [data-theme='dark'] #search .pagefind-ui__result-title a {
-    color: rgb(var(--black));
-  }
-  @media (max-width: 720px) {
-    #search {
-      width: 100%;
-    }
-    #search .pagefind-ui__drawer {
-      width: 100%;
-      left: 0;
-      right: auto;
-    }
-  }
+	.site-search {
+		width: 220px;
+		min-height: 38px; /* reserve the input's height so the late-loading UI doesn't shift the page */
+		position: relative;
+		--pagefind-ui-primary: var(--accent);
+		--pagefind-ui-text: rgb(var(--gray-dark));
+		--pagefind-ui-background: rgb(var(--surface));
+		--pagefind-ui-border: rgb(var(--gray-light));
+		--pagefind-ui-tag: rgb(var(--gray-light));
+	}
+	.site-search .pagefind-ui__drawer {
+		position: absolute !important;
+		top: 100%;
+		right: 0;
+		z-index: 100;
+		background: rgb(var(--surface));
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 4px;
+		width: 400px;
+		max-width: 90vw;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	}
+	[data-theme='dark'] .site-search .pagefind-ui__result-title a {
+		color: rgb(var(--black));
+	}
+	@media (max-width: 720px) {
+		.site-search {
+			width: 100%;
+		}
+		.site-search .pagefind-ui__drawer {
+			width: 100%;
+			left: 0;
+			right: auto;
+		}
+	}
 </style>
