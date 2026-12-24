@@ -6,7 +6,7 @@ description: This is how you can setup basic tagging with google tag manager so 
 tags:
 - google-tag-manager
 image:
-  path: /assets/2023-02-21-track-your-beer-with-a-tag/link.png
+  path: /assets/2023-02-20-track-your-beer-with-a-tag/link.png
 ---
 
 

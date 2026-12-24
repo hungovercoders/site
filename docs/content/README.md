@@ -26,7 +26,13 @@ The `image.path` should point at a 1200×630 PNG share image. Generate it with:
 node scripts/generate-share-image.mjs 2026-06-08-slug "Post Title" "by dataGriff"
 ```
 
-The output lands at `public/assets/<slug>/link.png` — under `public/` so Astro copies it into `dist/client/`. Anything written to `dist/` outside `dist/client/` is not deployed (see [deployment/](../deployment/README.md)).
+The output lands at `public/assets/<slug>/link.png` — under `public/` so Astro copies it into `dist/client/`. Name the folder after the post's slug exactly, so the card `scripts/regenerate-all-share-images.mjs` writes is the one the post points at. Anything written to `dist/` outside `dist/client/` is not deployed (see [deployment/](../deployment/README.md)).
+
+Pages with no `image` (home, listings, tags, about, projects, privacy, 404) share the site card at `public/og-image.png`, which `src/components/BaseHead.astro` falls back to. Regenerate it with a fourth argument naming the output:
+
+```bash
+node scripts/generate-share-image.mjs site "Folk tales of working in tech from the South Wales valleys" "Posts and projects by dataGriff" og-image.png
+```
 
 **Openers vary.** `task blog:openers` (`scripts/check-openers.mjs`, and the `Blog · Openers Check` workflow on pull requests) fails when the newest post starts with the same two words as any of the three before it. The listings show the start of each post, so four in a row starting "I wanted" read as one template.
 

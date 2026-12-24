@@ -7,7 +7,7 @@ tags:
 - okr
 - team
 image:
-  path: /assets/2022-09-17-team-ork-hdd/link.png
+  path: /assets/2022-09-17-team-okr-hdd/link.png
 ---
 
 

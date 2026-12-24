@@ -7,7 +7,7 @@ tags:
 - google-tag-manager
 - google-analytics
 image:
-  path: /assets/2023-03-31-ga4-gtm-quickstart/link.png
+  path: /assets/2023-03-27-ga4-gtm-quickstart/link.png
 ---
 
 

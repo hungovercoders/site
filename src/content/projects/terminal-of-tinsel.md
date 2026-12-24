@@ -6,5 +6,5 @@ repo: https://github.com/hungovercoders/terminal-of-tinsel
 status: live
 started: 2026-11-12
 tags: [cli, christmas]
-order: 5
+order: 6
 ---
