@@ -54,6 +54,10 @@ Only content marked `data-pagefind-body` is indexed: the `<article>` in `BlogPos
 
 `Search.astro` takes an `id` prop (default `search`) and each instance mounts on its own element, so a page can carry more than one box: the header has one everywhere and the 404 page adds a second in its body. Pagefind reads its index through WebAssembly, which is why `script-src` in `public/_headers` carries `'wasm-unsafe-eval'` (see [`docs/security/CSP_EXCEPTIONS.md`](../security/CSP_EXCEPTIONS.md)).
 
+## Comments
+
+`src/components/Giscus.astro` sits at the foot of every blog post (rendered by `BlogPost.astro`) and is switched on by the four `GISCUS_*` values in `src/consts.ts`. It shows a "Show comments" button and loads nothing from `giscus.app` until the reader presses it, or comes back to the post from the GitHub sign-in they started there. The box takes the site's own light or dark setting, and the theme toggle in `Header.astro` keeps it in step afterwards. The `/blog/*` rule in `public/_headers` is what lets the loader and its iframe through the CSP (see [security/CSP_EXCEPTIONS.md](../security/CSP_EXCEPTIONS.md)), and `src/pages/privacy.astro` describes what a reader's browser sends once they open comments. Change the three together.
+
 ## Routing
 
 - `/` — home (`src/pages/index.astro`)

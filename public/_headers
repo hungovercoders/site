@@ -55,3 +55,13 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; font-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # slopstopper security headers end
+
+# Blog posts can load the Giscus comment box, and only when a reader presses
+# "Show comments" (src/components/Giscus.astro). The site-wide policy is
+# detached first: a second Content-Security-Policy header would be enforced
+# alongside the first, which can only tighten it. Keep this value the same as
+# the site-wide one above apart from the two giscus.app entries, and keep
+# docs/security/CSP_EXCEPTIONS.md in step.
+/blog/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://giscus.app; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; font-src 'self' data:; frame-src https://giscus.app; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

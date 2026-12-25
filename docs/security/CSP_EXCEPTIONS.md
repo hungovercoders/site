@@ -4,7 +4,7 @@ This file is the **single source of truth** for every per-path Content-Security-
 
 ## Why this exists
 
-The site ships a tight CSP (`default-src 'self'`). The only third-party origin it loads is Cloudflare Web Analytics (a cookieless beacon); everything else is first-party. The other relaxations are structural to how Astro emits inline scripts and styles. Where we can't avoid a CSP relaxation — because the framework forces inline scripts/styles, or we load a specific third-party origin — we document it here so the DAST gate can stop blocking on it.
+The site ships a tight CSP (`default-src 'self'`). The only third-party origin it loads on every page is Cloudflare Web Analytics (a cookieless beacon). Blog posts can also load the Giscus comment box, and only when a reader asks for it (see `/blog/*` under Exceptions). Everything else is first-party. The other relaxations are structural to how Astro emits inline scripts and styles. Where we can't avoid a CSP relaxation — because the framework forces inline scripts/styles, or we load a specific third-party origin — we document it here so the DAST gate can stop blocking on it.
 
 ## Baseline relaxations (site-wide CSP)
 
@@ -23,10 +23,32 @@ The site-wide CSP shipped from `public/_headers` includes the relaxations below.
 
 **Approved by:** PR introducing the security headers — see `git log public/_headers`.
 
-**Refresh policy:** the only third-party origins are Cloudflare Web Analytics (`static.cloudflareinsights.com`, `cloudflareinsights.com`). If another is ever added, prefer naming that specific origin in the relevant directive over loosening `'unsafe-inline'`, and document it here.
+**Refresh policy:** the only third-party origins are Cloudflare Web Analytics (`static.cloudflareinsights.com`, `cloudflareinsights.com`) site-wide and Giscus (`giscus.app`) on `/blog/*`. If another is ever added, prefer naming that specific origin in the relevant directive over loosening `'unsafe-inline'`, and document it here.
 
 **Fallback:** none needed — the CSP doesn't block anything that affects the user's experience; it's the relaxations themselves that ZAP flags.
 
 ## Exceptions
 
-No per-path CSP overrides currently in force. Add an entry here (with a `### /<path>` heading) the first time the site needs one — the drift check enforces parity between this table and `public/_headers`.
+Each `### /<path>` heading below matches a per-path `Content-Security-Policy` rule in `public/_headers`. The drift check enforces parity between the two.
+
+### /blog/*
+
+- **Origin allowed:** `https://giscus.app` is the addition. The rule repeats the whole policy, so it also carries the two site-wide origins, `https://static.cloudflareinsights.com` and `https://cloudflareinsights.com`.
+- **Directives added:** `script-src https://giscus.app` and `frame-src https://giscus.app`. Unchanged from the site-wide policy: `script-src https://static.cloudflareinsights.com` and `connect-src https://cloudflareinsights.com`.
+- **Loader SRI:** n/a. The loader `https://giscus.app/client.js` is not versioned, so a hash would break the comment box whenever Giscus ships a change.
+- **Why:** blog posts offer comments through Giscus, which stores them as GitHub Discussions in this repository. Its loader runs on the post and opens an iframe from the same origin that holds the comment box.
+- **Approved by:** the site owner, in the pull request that fixed #144.
+- **Data leaving site:** nothing until a reader presses "Show comments". After that the reader's browser sends its IP address, user agent and the post's address to `giscus.app`, and to GitHub for avatars inside the iframe. A reader who signs in to comment authorises the Giscus GitHub app, and Giscus keeps an encrypted sign-in token in the browser's local storage.
+- **Refresh policy:** n/a, there is no hash to refresh. When the site-wide policy changes, change the `/blog/*` copy in `public/_headers` to match.
+
+How it is contained:
+
+- Nothing from `giscus.app` is requested until a reader presses "Show comments" (`src/components/Giscus.astro`), or returns to the post from the GitHub sign-in they started there. Reading a post loads no Giscus code.
+- The comments render inside the iframe, so what commenters write cannot reach the page.
+- The rule covers `/blog/*` only. Every other path keeps the site-wide policy.
+
+What is accepted: the loader runs in the site's own origin and cannot be pinned, so this is a standing trust in `giscus.app` for readers who open comments.
+
+How the rule is written: the `/blog/*` block in `public/_headers` detaches the site-wide header (`! Content-Security-Policy`) and then sets the full policy again with the two additions. A second header on its own would be enforced alongside the first and could only tighten it.
+
+Fallback: if the loader is blocked or fails, the post shows a line pointing to the discussion on GitHub. The post itself is unaffected.
