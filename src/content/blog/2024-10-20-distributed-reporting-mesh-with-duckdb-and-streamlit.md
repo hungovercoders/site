@@ -4,7 +4,7 @@ date: 2024-10-20
 author: dataGriff
 description: Distributed Reporting Mesh with Duckdb and Streamlit
 tags:
-- Duckdb
+- DuckDB
 - Streamlit
 - Azure
 image:

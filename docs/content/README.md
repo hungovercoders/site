@@ -20,6 +20,19 @@ image:
 ---
 ```
 
+Two optional fields:
+
+```yaml
+updated: 2026-12-07
+series:
+  name: Data Engineering with DuckDB
+  part: 2
+```
+
+**`updated`** is the day a published post was last revised in a way a reader should know about. It shows as "Updated" beside the date, and it is the post's `dateModified` in the JSON-LD, its `article:modified_time` and its `<lastmod>` in the sitemap. A post without it uses `date` for all three. It comes from frontmatter and not from git history, so it is set by hand, and the build fails if it is earlier than `date`.
+
+**`series`** joins posts that belong together. Every post with the same `name` gets a box under its title listing the parts in `part` order, with the current one marked, and a "Next in this series" link at the foot. Publishing a new part updates the earlier ones with no edit to them. The box appears once two parts are published, and the build fails if two posts in a series have the same `part`. The older and newer links stay in date order.
+
 The `image.path` should point at a 1200×630 PNG share image. Generate it with:
 
 ```bash
@@ -33,6 +46,8 @@ Pages with no `image` (home, listings, tags, about, projects, privacy, 404) shar
 ```bash
 node scripts/generate-share-image.mjs site "Folk tales of working in tech from the South Wales valleys" "Posts and projects by dataGriff" og-image.png
 ```
+
+**Tags have one spelling.** `Azure` and `azure` share a tag page, so the build fails when a post spells a tag differently from the posts before it, and the message names both posts. Use the name's own spelling (`GitHub`, `DuckDB`, `.NET`). Tag pages are titled "Posts tagged Azure". The `hungovercoders` tag is not shown and gets no page.
 
 **Openers vary.** `task blog:openers` (`scripts/check-openers.mjs`, and the `Blog · Openers Check` workflow on pull requests) fails when the newest post starts with the same two words as any of the three before it. The listings show the start of each post, so four in a row starting "I wanted" read as one template.
 

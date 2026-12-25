@@ -27,7 +27,7 @@ npm run build
 task site:features
 ```
 
-It serves the build with `slopstopper serve`, which applies `public/_headers`, then in a browser: searches for a word from the newest post's title and expects a blog result, opens the newest post and presses "Show comments", checks that a page outside `/blog/` still refuses the comment loader, counts the search boxes on the not-found page, and loads the main pages. Any Content Security Policy refusal the browser reports fails the test. `giscus.app` is replaced by a stand-in, so the check does not depend on that service being up; the browser still applies the policy to the request.
+It serves the build with `slopstopper serve`, which applies `public/_headers`, then in a browser: searches for a word from the newest post's title and expects a blog result, opens the newest post and presses "Show comments", checks that a page outside `/blog/` still refuses the comment loader, counts the search boxes on the not-found page, follows the series links on a post that is part of a series, and loads the main pages. Any Content Security Policy refusal the browser reports fails the test. `giscus.app` is replaced by a stand-in, so the check does not depend on that service being up; the browser still applies the policy to the request.
 
 When you add a feature that loads a script, frame, font or data from anywhere new, add a test that uses it. When you change `public/_headers`, this is the check that tells you what broke.
 

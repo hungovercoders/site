@@ -22,13 +22,13 @@ src/
   layouts/           BlogPost.astro, TrainingLesson.astro
   pages/             Routes (see Routing below)
   styles/global.css
-  utils/             posts.ts (reading time, tag slugs, visible tags), excerpt.ts, training.ts (are there lessons?)
+  utils/             posts.ts (reading time, tag slugs, visible tags), excerpt.ts, training.ts (are there lessons?), series.ts (the parts of a post's series)
   consts.ts          SITE_TITLE, SITE_DESCRIPTION, GISCUS_*, CF_BEACON_TOKEN
 public/              Static assets (favicons, share images per post)
 scripts/             Build: fetch-training-repos.sh, link-local-repos.sh
                      Markdown plugins: remark-reading-time, rehype-image-sizes, rehype-image-links, rehype-table-wrap
                      Share images: generate-share-image.mjs, regenerate-all-share-images.mjs
-                     Config helper: has-training-lessons.mjs. Gate: check-openers.mjs. One-off migrations: migrate-jekyll-posts.py, strip-manual-tocs.mjs
+                     Config helpers: has-training-lessons.mjs, post-dates.mjs. Gate: check-openers.mjs. One-off migrations: migrate-jekyll-posts.py, strip-manual-tocs.mjs
 tests/               site-features.spec.ts: search and comments used in a browser under the real headers
 training-repos/      Gitignored — populated at build by fetch-training-repos.sh
 redirects/           Separate worker that 301s the old blog.hungovercoders.com addresses to the apex
@@ -55,6 +55,10 @@ To add a new training series: create `learn.<topic>` following the `content/` + 
 ## Post images and the feed
 
 `scripts/rehype-image-sizes.mjs` runs on every markdown image at build time: it reads the file under `public/` and sets `width` and `height`, makes every image after a post's first lazy, and makes the fallback image inside a `<video>` lazy so that it is never downloaded by a browser that plays the video. `scripts/rehype-image-links.mjs` then wraps each image in a link for `src/components/ImageZoom.astro`. `src/pages/rss.xml.js` builds `/rss.xml` newest first, with each post's visible tags as categories and its author as `dc:creator`.
+
+## Post dates and series
+
+A post's optional `updated` and `series` frontmatter (see [content/](../content/README.md)) is used in three places. `src/layouts/BlogPost.astro` shows the updated date and the series box. `src/components/BaseHead.astro` writes `dateModified` and the two `article:*` time tags. `astro.config.mjs` gives each post a `<lastmod>` in the sitemap from `scripts/post-dates.mjs`, which reads the dates straight from the files because the config is read before collections exist. `src/utils/series.ts` works out the parts of a series for `src/pages/blog/[...slug].astro`.
 
 ## Home page
 

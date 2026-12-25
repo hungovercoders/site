@@ -4,9 +4,9 @@ date: 2022-07-19
 author: dataGriff
 description: Using local environment variables for repeat usage in code such as python, .net, powershell and bash
 tags:
-- python
+- Python
 - powershell
-- .net
+- .NET
 - bash
 image:
   path: /assets/2022-07-19-environment-variables/link.png

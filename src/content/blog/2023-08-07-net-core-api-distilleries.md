@@ -6,7 +6,7 @@ description: Create a simple API with .Net Core 7
 tags:
 - Azure
 - API
-- .Net
+- .NET
 image:
   path: /assets/2023-08-07-net-core-api-distilleries/link.png
 ---

@@ -8,6 +8,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import rehypeExternalLinks from 'rehype-external-links';
 
 import { hasTrainingLessons } from './scripts/has-training-lessons.mjs';
+import { postDates } from './scripts/post-dates.mjs';
 import { rehypeImageLinks } from './scripts/rehype-image-links.mjs';
 import { rehypeImageSizes } from './scripts/rehype-image-sizes.mjs';
 import { rehypeTableWrap } from './scripts/rehype-table-wrap.mjs';
@@ -17,12 +18,22 @@ import { remarkReadingTime } from './scripts/remark-reading-time.mjs';
 // to (src/utils/training.ts), so it stays out of the sitemap as well.
 const showTraining = hasTrainingLessons();
 
+// Each post's `updated` date, or its `date`, becomes its <lastmod> in the sitemap.
+const lastModified = postDates();
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://hungovercoders.com',
 	integrations: [
 		mdx(),
-		sitemap({ filter: (page) => showTraining || new URL(page).pathname !== '/training/' }),
+		sitemap({
+			filter: (page) => showTraining || new URL(page).pathname !== '/training/',
+			serialize(item) {
+				const modified = lastModified(new URL(item.url).pathname);
+				if (modified) item.lastmod = modified.toISOString();
+				return item;
+			},
+		}),
 	],
 
 	markdown: {

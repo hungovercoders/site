@@ -144,4 +144,27 @@ test.describe('Site features under the real headers', () => {
 			expectNoRefusals(refusals, path);
 		});
 	}
+
+	// The second of the three DuckDB posts, which have `series` frontmatter.
+	test('a post in a series links to its other parts', async ({ page, request }) => {
+		const refusals = watchCsp(page);
+		await page.goto('/blog/2026-10-31-rigorous-local-data-engineering-with-duckdb-and-dbt/');
+
+		const series = page.locator('nav.series');
+		await expect(series).toContainText('Part 2 of');
+		await expect(series.locator('li[aria-current="page"]')).toHaveCount(1);
+		await expect(series.locator('li[aria-current="page"] a'), 'the current part is not a link to itself').toHaveCount(0);
+
+		const others = await series.locator('li a').evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+		expect(others.length, 'the series box links to every other part').toBeGreaterThanOrEqual(2);
+		for (const href of others) {
+			expect((await request.get(href)).status(), `${href} should load`).toBe(200);
+		}
+
+		const next = page.locator('a.series-next');
+		await expect(next).toContainText('Next in this series');
+		expect(others, 'the next part is one of the parts listed').toContain(await next.getAttribute('href'));
+
+		expectNoRefusals(refusals, 'series post');
+	});
 });

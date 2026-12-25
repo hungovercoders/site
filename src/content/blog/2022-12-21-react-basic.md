@@ -4,7 +4,7 @@ date: 2022-12-21
 author: dataGriff
 description: Create a simple CRUD form application using react
 tags:
-- react
+- React
 image:
   path: /assets/2022-12-21-react-basic/link.png
 ---
