@@ -1,0 +1,65 @@
+name: Site · Features Check
+
+# Uses the site's own features in a browser, against the build served with the
+# response headers the site ships (tests/site-features.spec.ts): the header
+# search finds a post, a post opens its comment box on request, the not-found
+# page has its two search boxes, and nothing on the main pages is refused by
+# the Content Security Policy.
+#
+# The slopstopper checks prove that pages load. Search and comments both
+# reached production broken while those were green, because the policy
+# refused them and nothing used either feature.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a PR cancels the run on the commit it replaced. Every
+  # other event gets a group of its own, so nothing on main is cancelled.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  features:
+    name: search and comments work under the real headers
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the toolchain
+        # Python, task, node and the pinned slopstopper-cli, whose bundled
+        # server applies public/_headers to the build.
+        uses: ./.github/actions/ss-setup
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        uses: ./.github/actions/ss-playwright
+        timeout-minutes: 12
+
+      - name: Build the site
+        run: npm run build
+
+      - name: Use the features
+        run: task site:features
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-features-report-${{ github.run_id }}
+          path: |
+            tests/playwright-report/
+            tests/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
