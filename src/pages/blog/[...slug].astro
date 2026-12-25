@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { type SeriesInfo, seriesFor } from '../../utils/series';
 
 export async function getStaticPaths() {
 	const posts = (await getCollection('blog')).sort(
@@ -11,7 +12,7 @@ export async function getStaticPaths() {
 	return posts.map((post, i) => ({
 		params: { slug: post.id },
 		// posts are newest first, so the "next" post is the one published after
-		props: { post, newer: link(posts[i - 1]), older: link(posts[i + 1]) },
+		props: { post, newer: link(posts[i - 1]), older: link(posts[i + 1]), seriesInfo: seriesFor(post, posts) },
 	}));
 }
 
@@ -19,9 +20,10 @@ interface Props {
 	post: CollectionEntry<'blog'>;
 	newer?: { title: string; href: string };
 	older?: { title: string; href: string };
+	seriesInfo?: SeriesInfo;
 }
 
-const { post, newer, older } = Astro.props;
+const { post, newer, older, seriesInfo } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 ---
 
@@ -31,6 +33,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post);
 	minutesRead={remarkPluginFrontmatter.minutesRead}
 	newer={newer}
 	older={older}
+	seriesInfo={seriesInfo}
 >
 	<Content />
 </BlogPost>

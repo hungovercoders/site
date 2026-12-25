@@ -20,6 +20,19 @@ image:
 ---
 ```
 
+Two optional fields:
+
+```yaml
+updated: 2026-12-07
+series:
+  name: Data Engineering with DuckDB
+  part: 2
+```
+
+**`updated`** is the day a published post was last revised in a way a reader should know about. It shows as "Updated" beside the date, and it is the post's `dateModified` in the JSON-LD, its `article:modified_time` and its `<lastmod>` in the sitemap. A post without it uses `date` for all three. It comes from frontmatter and not from git history, so it is set by hand, and the build fails if it is earlier than `date`.
+
+**`series`** joins posts that belong together. Every post with the same `name` gets a box under its title listing the parts in `part` order, with the current one marked, and a "Next in this series" link at the foot. Publishing a new part updates the earlier ones with no edit to them. The box appears once two parts are published, and the build fails if two posts in a series have the same `part`. The older and newer links stay in date order.
+
 The `image.path` should point at a 1200×630 PNG share image. Generate it with:
 
 ```bash
