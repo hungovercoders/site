@@ -10,6 +10,7 @@ import rehypeExternalLinks from 'rehype-external-links';
 
 import { remarkReadingTime } from './scripts/remark-reading-time.mjs';
 import { rehypeImageLinks } from './scripts/rehype-image-links.mjs';
+import { rehypeImageSizes } from './scripts/rehype-image-sizes.mjs';
 import { rehypeTableWrap } from './scripts/rehype-table-wrap.mjs';
 
 // https://astro.build/config
@@ -21,6 +22,7 @@ export default defineConfig({
     remarkPlugins: [remarkReadingTime],
     rehypePlugins: [
       [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
+      rehypeImageSizes,
       rehypeImageLinks,
       rehypeTableWrap,
     ],

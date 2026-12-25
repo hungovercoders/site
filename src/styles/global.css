@@ -191,6 +191,12 @@ video {
 	height: auto;
 	border-radius: 8px;
 }
+/* A video written in a post sits outside any paragraph, so it carries the
+   paragraph's spacing itself. */
+.prose video {
+	display: block;
+	margin-bottom: 2em;
+}
 a.img-link {
 	display: block;
 	cursor: zoom-in;

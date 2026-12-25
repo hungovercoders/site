@@ -75,7 +75,11 @@ Secondly I changed the keyboard shortcut for the conventional commit to be CTRL+
 
 Now every time I hit this combo I save the work, I then start the conventional commit workflow and when it ends - boom it commits then syncs. Living the dream!
 
-![VS Code Conventional Commit Workflow](/assets/2024-08-13-git-conventional-vs-code-workflow/conventional-commit-workflow.gif)
+<video autoplay loop muted playsinline controls width="864" height="864" aria-label="VS Code Conventional Commit Workflow">
+  <source src="/assets/2024-08-13-git-conventional-vs-code-workflow/conventional-commit-workflow.mp4" type="video/mp4">
+  <source src="/assets/2024-08-13-git-conventional-vs-code-workflow/conventional-commit-workflow.webm" type="video/webm">
+  <img src="/assets/2024-08-13-git-conventional-vs-code-workflow/conventional-commit-workflow.gif" alt="VS Code Conventional Commit Workflow">
+</video>
 
 TODO
 
