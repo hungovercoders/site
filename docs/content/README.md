@@ -47,6 +47,8 @@ Pages with no `image` (home, listings, tags, about, projects, privacy, 404) shar
 node scripts/generate-share-image.mjs site "Folk tales of working in tech from the South Wales valleys" "Posts and projects by dataGriff" og-image.png
 ```
 
+**Tags have one spelling.** `Azure` and `azure` share a tag page, so the build fails when a post spells a tag differently from the posts before it, and the message names both posts. Use the name's own spelling (`GitHub`, `DuckDB`, `.NET`). Tag pages are titled "Posts tagged Azure". The `hungovercoders` tag is not shown and gets no page.
+
 **Openers vary.** `task blog:openers` (`scripts/check-openers.mjs`, and the `Blog · Openers Check` workflow on pull requests) fails when the newest post starts with the same two words as any of the three before it. The listings show the start of each post, so four in a row starting "I wanted" read as one template.
 
 **Images and recordings.** Write images as plain markdown images, with the file under `public/assets/<slug>/` and the address starting `/assets/<slug>/`. The build reads each file's size and adds `width`, `height`, `loading="lazy"` (on all but the first image) and `decoding="async"`, so leave those off. A screen recording goes in as video, not as a GIF: a GIF of a few seconds is one to three megabytes and the same recording as video is a tenth of that. Follow the block below, with `width` and `height` set to the video's own size; the GIF inside is the fallback for a browser that cannot play video and is not downloaded otherwise.

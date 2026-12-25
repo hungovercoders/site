@@ -4,7 +4,7 @@ date: 2022-10-02
 author: dataGriff
 description: Covering how to use beautifulsoup python library to scrape websites for information and parse it into something useful
 tags:
-- python
+- Python
 - beautiful-soup
 - web-scraping
 image:

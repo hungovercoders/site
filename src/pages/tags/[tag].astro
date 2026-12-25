@@ -16,7 +16,15 @@ export async function getStaticPaths() {
 			if (tag.toLowerCase() === 'hungovercoders') continue;
 			const slug = tagSlug(tag);
 			if (!grouped.has(slug)) grouped.set(slug, { display: tag, posts: [] });
-			grouped.get(slug)!.posts.push(post);
+			const group = grouped.get(slug)!;
+			// One spelling per tag. Two spellings share a page, and the page would
+			// take whichever it met first for its title.
+			if (group.display !== tag) {
+				throw new Error(
+					`Tag "${tag}" in ${post.id} is spelt "${group.display}" in ${group.posts[0].id}. Use one spelling.`,
+				);
+			}
+			group.posts.push(post);
 		}
 	}
 	return [...grouped.entries()].map(([slug, { display, posts }]) => ({
@@ -35,7 +43,7 @@ const { display, posts } = Astro.props;
 <html lang="en">
 	<head>
 		<BaseHead
-			title={`${display} | ${SITE_TITLE}`}
+			title={`Posts tagged ${display} | ${SITE_TITLE}`}
 			description={`Posts tagged ${display} on hungovercoders.`}
 		/>
 		<style>

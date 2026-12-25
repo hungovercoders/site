@@ -10,3 +10,6 @@
 # The old static site served the privacy notice at /privacy.html; it now lives
 # at the clean /privacy route. 301 the historical URL rather than 404 it.
 /privacy.html  /privacy  301
+
+# A misspelt tag had its own page until the tag was corrected.
+/tags/docusuaurus/  /tags/docusaurus/  301

@@ -4,8 +4,8 @@ date: 2023-01-02
 author: dataGriff
 description: This is how you can use environment variables in a docker application and reference key vault for these in a deployed application in Azure
 tags:
-- docker
-- azure
+- Docker
+- Azure
 image:
   path: /assets/2023-01-02-docker-environment-variables/link.png
 ---

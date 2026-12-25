@@ -6,7 +6,7 @@ description: Creating a Github template to deploy azure infrastructure with terr
 tags:
 - Azure
 - Gitpod
-- Github
+- GitHub
 - Terraform
 - CDE
 image:

@@ -4,7 +4,7 @@ date: 2024-01-28
 author: dataGriff
 description: Automating Adding Issues to Github Projects
 tags:
-- Github
+- GitHub
 image:
   path: /assets/2024-01-28-github-add-to-project/link.png
 ---
