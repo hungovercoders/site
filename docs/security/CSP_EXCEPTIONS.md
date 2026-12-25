@@ -10,15 +10,16 @@ The site ships a tight CSP (`default-src 'self'`). The only third-party origin i
 
 The site-wide CSP shipped from `public/_headers` includes the relaxations below. Some are flagged by ZAP as Medium-severity findings under plugin 10055. These are baseline policy decisions, not per-path overrides, so they are documented here for reviewers but live outside the per-path `## Exceptions` table that the drift check parses.
 
-- **`script-src 'unsafe-inline'`** — Astro emits small client scripts (the theme/dark-mode toggle, table-of-contents, code-copy) inline rather than as external files. Switching to a nonce-based CSP would require Astro experimental CSP plus runtime nonce propagation on a statically-rendered site, which the adapter doesn't support cleanly today. The only inline scripts are the site's own.
+- **`script-src 'unsafe-inline'`** — Astro emits small client scripts (the theme/dark-mode toggle, table-of-contents, code-copy) inline rather than as external files. The only inline scripts are the site's own. Astro's built-in `security.csp` option (stable since Astro 6) can replace `'unsafe-inline'` with hashes, but it is not used here: by Astro's own account it does not support Shiki, which highlights every code block on this site, and it emits no hashes for a directive that still carries `'unsafe-inline'`. Adopting it means changing the highlighter and hand-keeping hashes for the `is:inline` scripts, so it is a piece of work in its own right, not a setting to switch on.
 - **`script-src 'wasm-unsafe-eval'`** — Pagefind, the site search, compiles its index reader from WebAssembly (`/pagefind/pagefind.js` loads a first-party `.wasm` file). Browsers refuse to compile WebAssembly under a `script-src` that lacks this source, and the search box then sits on "Searching…" for good. It permits WebAssembly compilation only; `eval()` and `new Function()` stay blocked. It is site-wide because the search box is in the header of every page.
 - **`style-src 'unsafe-inline'`** — Astro's component-scoped `<style>` blocks are inlined into each HTML page at build time. Without `'unsafe-inline'` every page's own styling would fail to load. This is structural to how Astro renders scoped CSS.
 - **`script-src https://static.cloudflareinsights.com`** — loads the Cloudflare Web Analytics beacon `https://static.cloudflareinsights.com/beacon.min.js` (cookieless, privacy-first). Wired via `src/components/BaseHead.astro` and gated on `CF_BEACON_TOKEN` in `src/consts.ts`; it ships only when that token is set.
 - **`connect-src https://cloudflareinsights.com`** — the beacon POSTs aggregate metrics to `cloudflareinsights.com/cdn-cgi/rum`. No other connect origins are allowed.
 
 **Why these are tolerable:**
+
 - The site is a static blog with no user-supplied input rendered into HTML. XSS via untrusted content isn't a vector here — every page is built from markdown the maintainer wrote, then served statically.
-- `default-src 'self'` and explicit per-directive allowances mean nothing loads from origins we haven't named. The only named third party is Cloudflare's own analytics edge — no other CDN or hosted dependency can get script into our pages.
+- `default-src 'self'` and explicit per-directive allowances mean nothing loads from origins we haven't named. The named third parties are Cloudflare's analytics edge on every page and `giscus.app` on `/blog/*`. No other CDN or hosted dependency can get script into our pages.
 - `frame-ancestors 'none'` and `X-Frame-Options: DENY` block clickjacking regardless.
 
 **Approved by:** PR introducing the security headers — see `git log public/_headers`.

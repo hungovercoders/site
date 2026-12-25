@@ -23,15 +23,18 @@ The bundled `slopstopper serve` parses `_headers` and applies matching rules per
 
 The DAST workflow at `.github/workflows/ss-security-dast-check.yml` runs OWASP ZAP via Docker against the locally-served build on every PR. The gate at `task ss:security:dast` blocks the build on any medium-or-high finding *except* CSP findings on paths documented in [`CSP_EXCEPTIONS.md`](./CSP_EXCEPTIONS.md).
 
-Two classes of finding are accepted by design and silenced via the consumer-side ZAP rule allowlist at [`.zap/rules.tsv`](../../.zap/rules.tsv):
+Four classes of finding are accepted by design and silenced via the consumer-side ZAP rule allowlist at [`.zap/rules.tsv`](../../.zap/rules.tsv):
 
-- **Sub Resource Integrity Attribute Missing (rule 90003)** — ZAP flags cross-domain scripts for missing `integrity=`. This applies to a couple of older blog posts that embed third-party scripts; the site chrome itself loads no third-party scripts.
+- **Sub Resource Integrity Attribute Missing (rule 90003)** — ZAP flags cross-domain scripts for missing `integrity=`. The site's own cross-domain scripts are the Cloudflare Web Analytics beacon on every page and the Giscus loader on a blog post once a reader opens comments. Neither is versioned by its provider, so a hash pinned today would break the script at their next release. No blog post embeds a script from another site; where a post shows one, it is text inside a code block.
 - **Source Code Disclosure - SQL (rule 10099)** — false positive on tutorial blog posts that contain SQL code blocks (e.g. Databricks exam prep, Cosmos emulator). ZAP's heuristic matches the SQL syntax and flags the page as if the application were leaking source code.
 
-Both rule entries in `.zap/rules.tsv` carry a `# why` comment so the exception is documented at the point of suppression.
+- **CSP: script-src / style-src unsafe-inline (rule 10055)** — the baseline relaxations explained in [`CSP_EXCEPTIONS.md`](./CSP_EXCEPTIONS.md).
+- **Storable but Non-Cacheable Content (rule 10049)** — HTML is deliberately sent with `max-age=0, must-revalidate` so a deploy is never hidden behind a cached page.
+
+Every rule entry in `.zap/rules.tsv` carries a `# why` comment so the exception is documented at the point of suppression.
 
 ## When you'd extend this
 
-- **New CSP relaxation needed for a page** (e.g. comments widget on a future feedback page): add a per-path `_headers` block, then document the relaxation in [`CSP_EXCEPTIONS.md`](./CSP_EXCEPTIONS.md). The DAST gate consults that file and swallows CSP findings on documented paths only.
+- **New CSP relaxation needed for a page** (as `/blog/*` has for the comment box): add a per-path `_headers` block, then document the relaxation in [`CSP_EXCEPTIONS.md`](./CSP_EXCEPTIONS.md). The DAST gate consults that file and swallows CSP findings on documented paths only.
 - **New ZAP false-positive** to silence: add a rule entry to `.zap/rules.tsv` with a `# why` comment. Keep the list short and justified.
 - **New deployed surface** (separate worker, redirect target, etc.): add the headers via that worker's own config; don't try to push them through `public/_headers` since that only covers the Astro-built assets.
