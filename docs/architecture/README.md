@@ -43,6 +43,10 @@ To add a new training series: create `learn.<topic>` following the `content/` + 
 
 `src/components/PageHeader.astro` (eyebrow, title, lead, optional action link) opens every listing page, and `src/components/PostCard.astro` renders a blog post wherever posts are listed: as a tile on the home page and as a date-led row on `/blog` and `/tags/<slug>/`. Listings are deliberately text-first; the share images under `public/assets/<slug>/link.png` already carry the post title, so they are kept for social cards only. The helpers the listings share (reading time, tag slugs, the hidden site-wide tag) live in `src/utils/posts.ts`. The reading time on a listing is read from the rendered post (`remarkPluginFrontmatter.minutesRead`, set by `scripts/remark-reading-time.mjs`), so it is always the figure the post's own page shows. Blog post pages get older/newer navigation from `src/pages/blog/[...slug].astro`, which passes neighbours into `BlogPost.astro`. The "On this page" list in `BlogPost.astro` and `TrainingLesson.astro` is kept in step with the section being read by `src/components/TocHighlight.astro`, which works from scroll position so that a click on an entry or a jump still moves the highlight.
 
+## Post images and the feed
+
+`scripts/rehype-image-sizes.mjs` runs on every markdown image at build time: it reads the file under `public/` and sets `width` and `height`, makes every image after a post's first lazy, and makes the fallback image inside a `<video>` lazy so that it is never downloaded by a browser that plays the video. `scripts/rehype-image-links.mjs` then wraps each image in a link for `src/components/ImageZoom.astro`. `src/pages/rss.xml.js` builds `/rss.xml` newest first, with each post's visible tags as categories and its author as `dc:creator`.
+
 ## Home page
 
 `src/pages/index.astro` is assembled from the content collections at build time: the latest post is featured in a dark panel, the next three follow as tiles, topics are the most-used blog tags (merged case-insensitively, matching the lower-cased `/tags/<slug>/` routes), and projects are the `live` entries. Training series only render when the collection has content.

@@ -56,7 +56,11 @@ You now have the basic docusaurus site running that you can start developing aga
 
 The cool thing about docusaurus is if you make a change then the site will automatically reload with the new changes.
 
-![Docusaurus Reload](/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/docusaurus_reload.gif)
+<video autoplay loop muted playsinline controls width="2296" height="720" aria-label="Docusaurus Reload">
+  <source src="/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/docusaurus_reload.mp4" type="video/mp4">
+  <source src="/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/docusaurus_reload.webm" type="video/webm">
+  <img src="/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/docusaurus_reload.gif" alt="Docusaurus Reload">
+</video>
 
 ## Deploy Azure Static Webapp
 
@@ -74,7 +78,11 @@ Now press CTRL + SHIFT + P to open the command palette and type "Azure Static We
 - Choose the region
 - Choose the name of the azure static web app
 
-![Azure Static Web App](/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/azure_static_web_app.gif)
+<video autoplay loop muted playsinline controls width="1284" height="720" aria-label="Azure Static Web App">
+  <source src="/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/azure_static_web_app.mp4" type="video/mp4">
+  <source src="/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/azure_static_web_app.webm" type="video/webm">
+  <img src="/assets/2024-12-02-deploy-docusaurus-on-azure-static-web-apps/azure_static_web_app.gif" alt="Azure Static Web App">
+</video>
 
 The extension will then create a new github action in your repository under the .github/workflows directory which will automatically deploy your site to azure static web apps whenever you push to the main branch. If you now push to the main branch you should see a github action start running which will deploy your site to azure static web apps.
 
