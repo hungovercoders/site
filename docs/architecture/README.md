@@ -22,13 +22,13 @@ src/
   layouts/           BlogPost.astro, TrainingLesson.astro
   pages/             Routes (see Routing below)
   styles/global.css
-  utils/             posts.ts (reading time, tag slugs, visible tags), excerpt.ts
+  utils/             posts.ts (reading time, tag slugs, visible tags), excerpt.ts, training.ts (are there lessons?)
   consts.ts          SITE_TITLE, SITE_DESCRIPTION, GISCUS_*, CF_BEACON_TOKEN
 public/              Static assets (favicons, share images per post)
 scripts/             Build: fetch-training-repos.sh, link-local-repos.sh
                      Markdown plugins: remark-reading-time, rehype-image-sizes, rehype-image-links, rehype-table-wrap
                      Share images: generate-share-image.mjs, regenerate-all-share-images.mjs
-                     Gate: check-openers.mjs. One-off migrations: migrate-jekyll-posts.py, strip-manual-tocs.mjs
+                     Config helper: has-training-lessons.mjs. Gate: check-openers.mjs. One-off migrations: migrate-jekyll-posts.py, strip-manual-tocs.mjs
 tests/               site-features.spec.ts: search and comments used in a browser under the real headers
 training-repos/      Gitignored — populated at build by fetch-training-repos.sh
 redirects/           Separate worker that 301s the old blog.hungovercoders.com addresses to the apex
@@ -43,6 +43,8 @@ Lesson markdown lives canonically in sibling `learn.*` repos. The Astro glob loa
 
 - **CI / Cloudflare Workers Builds:** `npm run build` runs `scripts/fetch-training-repos.sh` first, which shallow-clones each repo listed in the script.
 - **Local dev:** run `./scripts/link-local-repos.sh` once after cloning. It auto-discovers `learn.*` sibling directories and symlinks them into `training-repos/`.
+
+**While there are no lessons, Training is hidden.** The header, footer, 404 page and `/llms.txt` link to Training only when the `training` collection has entries (`src/utils/training.ts`), the home page shows its Training section on the same test, and `astro.config.mjs` leaves `/training/` out of the sitemap (`scripts/has-training-lessons.mjs`, which looks at the files because the config is read before collections exist). The page itself is still built. Putting a repo back in `REPOS` brings every link back with no other change.
 
 To add a new training series: create `learn.<topic>` following the `content/` + `examples/` layout, then add `"learn.<topic>"` to the `REPOS` array in `scripts/fetch-training-repos.sh`. `link-local-repos.sh` picks it up automatically.
 

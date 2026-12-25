@@ -29,6 +29,13 @@ export async function GET() {
 		.sort()
 		.map((series) => `- [${series}](/training/${series}/)`);
 
+	// Training is listed only while there are lessons, so the file never
+	// carries a link to a holding page or an empty section.
+	const trainingCorePage = trainingLines.length
+		? '\n- [Training](/training/): Hands-on tutorial series sourced from the learn.* repos'
+		: '';
+	const trainingSection = trainingLines.length ? `\n## Training\n\n${trainingLines.join('\n')}\n` : '';
+
 	const body = `# ${SITE_TITLE}
 
 > ${SITE_DESCRIPTION}
@@ -39,19 +46,14 @@ The site of dataGriff — writing on full-stack development, data engineering, D
 
 - [Home](/): The front page
 - [About](/about/): Who dataGriff is and what this site is for
-- [Blog](/blog/): All posts, newest first
-- [Training](/training/): Hands-on tutorial series sourced from the learn.* repos
+- [Blog](/blog/): All posts, newest first${trainingCorePage}
 - [Projects](/projects/): Things built and shipped
 - [Privacy](/privacy/): How the site handles data
 
 ## Blog
 
 ${blogLines.join('\n')}
-
-## Training
-
-${trainingLines.join('\n')}
-
+${trainingSection}
 ## Projects
 
 Every project is listed on the [projects page](/projects/).

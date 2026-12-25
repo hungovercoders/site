@@ -7,15 +7,23 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 import rehypeExternalLinks from 'rehype-external-links';
 
+import { hasTrainingLessons } from './scripts/has-training-lessons.mjs';
 import { rehypeImageLinks } from './scripts/rehype-image-links.mjs';
 import { rehypeImageSizes } from './scripts/rehype-image-sizes.mjs';
 import { rehypeTableWrap } from './scripts/rehype-table-wrap.mjs';
 import { remarkReadingTime } from './scripts/remark-reading-time.mjs';
 
+// While there are no lessons, /training/ is a holding page that nothing links
+// to (src/utils/training.ts), so it stays out of the sitemap as well.
+const showTraining = hasTrainingLessons();
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://hungovercoders.com',
-	integrations: [mdx(), sitemap()],
+	integrations: [
+		mdx(),
+		sitemap({ filter: (page) => showTraining || new URL(page).pathname !== '/training/' }),
+	],
 
 	markdown: {
 		// The remark and rehype plugins are handed to the processor itself. The
