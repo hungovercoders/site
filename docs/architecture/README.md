@@ -13,20 +13,27 @@ How the site is put together.
 
 ```
 src/
-  components/        BaseHead, Header, Footer, SocialLinks, Search, PageHeader, PostCard
+  components/        Page chrome: BaseHead, Header, HeaderLink, Footer, SocialLinks, Search
+                     Listings: PageHeader, PostCard, FormattedDate
+                     Posts: Giscus, TocHighlight, CodeCopyButtons, ImageZoom
   content/blog/      Blog posts (YYYY-MM-DD-slug.md)
   content/projects/  Live project entries
   content.config.ts  Astro content-collection schemas
   layouts/           BlogPost.astro, TrainingLesson.astro
-  pages/             Routes — index, about, blog/[...slug], training/[series]/[lesson], projects
+  pages/             Routes (see Routing below)
   styles/global.css
-  consts.ts          SITE_TITLE, SITE_DESCRIPTION, GISCUS_*
+  utils/             posts.ts (reading time, tag slugs, visible tags), excerpt.ts
+  consts.ts          SITE_TITLE, SITE_DESCRIPTION, GISCUS_*, CF_BEACON_TOKEN
 public/              Static assets (favicons, share images per post)
-scripts/             fetch-training-repos.sh, link-local-repos.sh, generate-share-image.mjs
+scripts/             Build: fetch-training-repos.sh, link-local-repos.sh
+                     Markdown plugins: remark-reading-time, rehype-image-sizes, rehype-image-links, rehype-table-wrap
+                     Share images: generate-share-image.mjs, regenerate-all-share-images.mjs
+                     Gate: check-openers.mjs. One-off migrations: migrate-jekyll-posts.py, strip-manual-tocs.mjs
 tests/               site-features.spec.ts: search and comments used in a browser under the real headers
 training-repos/      Gitignored — populated at build by fetch-training-repos.sh
-redirects/           Separate worker for apex/legacy-subdomain redirects
-.ss/                 Slopstopper analysis scripts + Playwright specs
+redirects/           Separate worker that 301s the old blog.hungovercoders.com addresses to the apex
+.ss/                 Slopstopper install markers. The checks themselves come from the pinned slopstopper-cli;
+                     reports are written to .ss/reports/ (gitignored)
 .github/workflows/   ss-*.yml (slopstopper) + repo-specific
 ```
 
@@ -68,8 +75,11 @@ Only content marked `data-pagefind-body` is indexed: the `<article>` in `BlogPos
 - `/` — home (`src/pages/index.astro`)
 - `/blog` and `/blog/<slug>/` — blog list + posts
 - `/about` — author / site
-- `/projects` and `/projects/<slug>/` — portfolio entries from `src/content/projects/`
+- `/projects` — one page listing the entries in `src/content/projects/`; a project has no page of its own
 - `/training/<series>/` and `/training/<series>/<lesson>/` — lessons sourced from sibling `learn.*` repos
-- `/tags/<tag>/` — tag aggregation pages
+- `/tags/` and `/tags/<tag>/` — every tag, and the posts under one
+- `/privacy` — privacy statement
+- `/rss.xml`, `/llms.txt`, `/sitemap-index.xml` — feed, agent index and sitemap
+- any other address — `src/pages/404.astro`
 
-The apex `hungovercoders.com` 301s to `www.hungovercoders.com`. Apex redirect is handled by a small separate worker in `redirects/`.
+The apex `hungovercoders.com` is the canonical host and the `site` worker serves it directly. `www.hungovercoders.com` is bound to the same worker and serves the same pages; it does not redirect yet (see [deployment/](../deployment/README.md)). The separate worker in `redirects/` handles only `blog.hungovercoders.com`, sending each old address to its new one on the apex with a 301.

@@ -32,17 +32,16 @@
 # delete the entries between the markers — the only requirement for
 # the idempotency check is that the begin marker line survives.
 #
-# Native Cloudflare/Netlify _headers format. Cloudflare Workers Builds
-# (with assets) and Netlify both serve these per response. Uncomment
-# the entries to enable a slopstopper-baseline security header policy.
+# Native Cloudflare _headers format, applied per response by the Worker.
+# These entries are live.
 #
-# The CSP below is opinionated for static sites that load Google Tag
-# Manager. Tune `script-src` and `connect-src` to the third parties
-# *your* site actually loads. Document any per-page CSP relaxations in
-# docs/security/CSP_EXCEPTIONS.md and slopstopper's
-# ss:hygiene:csp-exceptions check will keep them honest.
-#
-# CRITICAL: edit before uncommenting. These are defaults, not law.
+# The CSP allows first-party content plus one third party on every page:
+# Cloudflare Web Analytics (static.cloudflareinsights.com for the script,
+# cloudflareinsights.com for its report). Why each relaxation is there is
+# in docs/security/CSP_EXCEPTIONS.md. A per-path relaxation needs an entry
+# in that file, which the ss:hygiene:csp-exceptions check enforces, and
+# tests/site-features.spec.ts fails if the policy refuses anything the
+# pages load.
 
 /*
   X-Content-Type-Options: nosniff
