@@ -18,6 +18,19 @@ task ss:reliability:accessibility -- https://www.hungovercoders.com
 
 Before you add or move a doc, read [`docs/README.md`](../README.md) for the routing table the `docs-structure` check validates — every doc needs a trigger-first route there or in its category README, and `AGENTS.md`, `README.md` and the map each have a token budget enforced by `entry-files`.
 
+### Site feature checks
+
+The slopstopper checks prove that pages load. `tests/site-features.spec.ts` proves that the features on them work under the headers the site ships, because search and comments each reached production broken while everything else was green. It runs in `.github/workflows/site-features-check.yml` on every PR and push to `main`, and locally:
+
+```bash
+npm run build
+task site:features
+```
+
+It serves the build with `slopstopper serve`, which applies `public/_headers`, then in a browser: searches for a word from the newest post's title and expects a blog result, opens the newest post and presses "Show comments", checks that a page outside `/blog/` still refuses the comment loader, counts the search boxes on the not-found page, and loads the main pages. Any Content Security Policy refusal the browser reports fails the test. `giscus.app` is replaced by a stand-in, so the check does not depend on that service being up; the browser still applies the policy to the request.
+
+When you add a feature that loads a script, frame, font or data from anywhere new, add a test that uses it. When you change `public/_headers`, this is the check that tells you what broke.
+
 ## Common runbooks
 
 ### "Site is down" alert
@@ -30,6 +43,10 @@ Before you add or move a doc, read [`docs/README.md`](../README.md) for the rout
 ### "Build works locally but assets 404 in prod"
 
 Almost always the `dist/client/` gotcha — see [deployment/](../deployment/README.md). Check the wrangler deploy log for `Read N files from .../dist/client` and confirm the missing asset is under that root, not in `dist/` or `dist/server/`.
+
+### "Site · Features Check is failing"
+
+Read the failing test's message: it names the feature and quotes anything the Content Security Policy refused. A refusal means `public/_headers` no longer allows something the page loads (see [security/](../security/README.md) before widening the policy). No refusal means the feature itself broke: reproduce with `npm run build && task site:features`, and open the report under `tests/playwright-report/` from the run's artefacts.
 
 ### "Slopstopper workflow is failing"
 

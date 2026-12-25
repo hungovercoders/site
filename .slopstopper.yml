@@ -70,9 +70,9 @@ urls:
 #
 # Defaults to '/' for every check when unset.
 pages:
-  smoke:         /,/about,/blog
-  accessibility: /,/about/,/privacy/
-  seo:           /
+  smoke:         /,/about,/blog,/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/,/tags/azure/
+  accessibility: /,/about/,/privacy/,/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/,/tags/azure/
+  seo:           /,/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/,/tags/azure/
   broken_links:  /
 
 # ── Smoke test customizations ────────────────────────────────────────

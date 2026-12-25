@@ -9,3 +9,8 @@ tasks:
     desc: Gate - the newest blog post does not open with the same words as any of the three before it
     cmds:
       - node scripts/check-openers.mjs
+
+  site:features:
+    desc: Gate - search and comments work under the headers the site ships (run `npm run build` first)
+    cmds:
+      - npx playwright test --config tests/playwright.config.js {{.CLI_ARGS}}

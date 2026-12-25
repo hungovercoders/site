@@ -23,6 +23,7 @@ src/
   consts.ts          SITE_TITLE, SITE_DESCRIPTION, GISCUS_*
 public/              Static assets (favicons, share images per post)
 scripts/             fetch-training-repos.sh, link-local-repos.sh, generate-share-image.mjs
+tests/               site-features.spec.ts: search and comments used in a browser under the real headers
 training-repos/      Gitignored — populated at build by fetch-training-repos.sh
 redirects/           Separate worker for apex/legacy-subdomain redirects
 .ss/                 Slopstopper analysis scripts + Playwright specs
