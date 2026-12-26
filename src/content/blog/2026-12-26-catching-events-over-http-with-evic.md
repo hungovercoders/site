@@ -177,14 +177,37 @@ Your own contracts go in with `--contracts`, which the last section of this post
 
 ## Say It in a Feature
 
-The [apic post](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/#tests-in-plain-english) ran requests as tests written in Gherkin. evic's API is plain HTTP, so apic can ask it like any other API, and evic writes the requests for you:
+The [apic post](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/#tests-in-plain-english) ran requests as tests written in Gherkin. The feature file comes first, because it says what should happen before anything exists to check it. This one says the first payment settles and nothing fails:
 
 ```bash
-mkdir shop
+mkdir -p shop/features
+cat > shop/features/payments.feature <<'GHERKIN'
+Feature: The demo's payments
+
+  Scenario: The first payment settles
+    Then a PaymentSettled event is published for paymentId "p-1000"
+    And the response body "$.events[0].data.currency" is "GBP"
+
+  Scenario: Nothing fails
+    Then no PaymentFailed event is published for paymentId "p-1000"
+GHERKIN
+apic test -C shop
+```
+
+Among what it prints:
+
+```text
+2 scenarios (2 undefined)
+3 steps (2 undefined, 1 skipped)
+```
+
+apic has no request behind either sentence about an event yet, so it calls them undefined and exits `1`. evic's API is plain HTTP, so apic can ask it like any other API, and evic writes the requests:
+
+```bash
 evic init --apic -C shop
 ```
 
-That writes `shop/events.http`, four requests against evic. This is the one that asks whether an event was published:
+That writes `shop/events.http`, four requests against evic. This is the one behind the first sentence:
 
 ```http
 ### An event was published: polls until it arrives
@@ -204,22 +227,11 @@ Content-Type: application/json
 }
 ```
 
-`# @retry` asks again every quarter of a second, because an event takes a moment to arrive. The last assertion fails the step if the event breaks its contract. `# @step` is the sentence a feature uses to run it.
+`# @step` is the sentence from the feature, with the type, the field and the value as blanks to fill. `# @retry` asks again every quarter of a second, because an event takes a moment to arrive. The last assertion fails the step if the event breaks its contract.
 
-Write a feature that uses that sentence and its opposite:
+Run the feature again:
 
 ```bash
-mkdir shop/features
-cat > shop/features/payments.feature <<'GHERKIN'
-Feature: The demo's payments
-
-  Scenario: The first payment settles
-    Then a PaymentSettled event is published for paymentId "p-1000"
-    And the response body "$.events[0].data.currency" is "GBP"
-
-  Scenario: Nothing fails
-    Then no PaymentFailed event is published for paymentId "p-1000"
-GHERKIN
 apic test -C shop
 ```
 
