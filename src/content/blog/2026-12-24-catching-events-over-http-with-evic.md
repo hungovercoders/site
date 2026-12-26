@@ -417,6 +417,14 @@ And the questions:
 | `where=data.presentId:present-7` | Events with that field |
 | `absent=3s` | That none turns up |
 
+## The Verdict
+
+apic is standalone. evic often needs extra pieces of infrastructure to get at the events.
+
+To listen on EventBridge it puts a temporary rule and queue on the bus. On SNS it subscribes a temporary queue to the topic, and on RabbitMQ it binds a queue of its own to the exchange. It removes them when it stops, but while it runs they are extra things in the account or on the broker.
+
+That could make evic too invasive for a production environment. For local work it's fine.
+
 ## Sources and Further Reading
 
 - [evic docs](https://evic.sh), with [the HTTP API](https://evic.sh/http-api/), [the `where` syntax](https://evic.sh/where/) and [validation](https://evic.sh/validation/)
