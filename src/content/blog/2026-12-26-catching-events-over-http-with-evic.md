@@ -1,6 +1,6 @@
 ---
 title: Catching Events over HTTP with evic
-date: 2026-12-24
+date: 2026-12-26
 author: dataGriff
 description: evic is a small Go CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, shown here on a Christmas present wrapping workshop
 tags:
@@ -9,7 +9,7 @@ tags:
   - Testing
   - CLI
 image:
-  path: /assets/2026-12-24-catching-events-over-http-with-evic/link.png
+  path: /assets/2026-12-26-catching-events-over-http-with-evic/link.png
 ---
 
 evic is my new CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, so a test can say "this command caused that event" with nothing more than curl.
@@ -30,7 +30,7 @@ Read on fellow hungovercoder.
 
 ## Where It Listens
 
-![A flow from left to right. On the left is a box, your service, which publishes events. An arrow labelled events leads to a second box, a bus or a webhook, listing EventBridge, SNS, Kafka, NATS, RabbitMQ and Cloudflare Queues. An arrow labelled listens leads to the third box, evic, one static binary, which keeps the events in memory and checks each payload against its AsyncAPI contract. Three arrows labelled HTTP leave evic to a column of three boxes on the right that ask it questions. They are curl or any HTTP client, apic test, where a feature asks for an event, and an AI agent, through evic mcp](/assets/2026-12-24-catching-events-over-http-with-evic/where-evic-sits.svg)
+![A flow from left to right. On the left is a box, your service, which publishes events. An arrow labelled events leads to a second box, a bus or a webhook, listing EventBridge, SNS, Kafka, NATS, RabbitMQ and Cloudflare Queues. An arrow labelled listens leads to the third box, evic, one static binary, which keeps the events in memory and checks each payload against its AsyncAPI contract. Three arrows labelled HTTP leave evic to a column of three boxes on the right that ask it questions. They are curl or any HTTP client, apic test, where a feature asks for an event, and an AI agent, through evic mcp](/assets/2026-12-26-catching-events-over-http-with-evic/where-evic-sits.svg)
 
 A test of an API can read the response. The events the call published went to a bus, where the test can't see them. evic listens on that bus, keeps what it hears in memory and answers questions about it on `http://127.0.0.1:4010`, so anything that can make an HTTP request can ask.
 
@@ -56,7 +56,7 @@ evic demo --ui
 
 It starts evic with a made-up payments service beside it that publishes an event every second and a half, and lists them on a screen as they arrive. Nothing is written and nothing leaves the machine. Press `q` to quit.
 
-![The evic terminal UI. On the left is a list of three events with their time, type and id, the first ticked as valid and the second crossed. The second, a PaymentSettled event, is selected and opened on the right, where it is marked as breaking its contract because data.amount is a string and not a number, with its JSON payload below and a curl command to ask evic for it](/assets/2026-12-24-catching-events-over-http-with-evic/evic_ui.svg)
+![The evic terminal UI. On the left is a list of three events with their time, type and id, the first ticked as valid and the second crossed. The second, a PaymentSettled event, is selected and opened on the right, where it is marked as breaking its contract because data.amount is a string and not a number, with its JSON payload below and a curl command to ask evic for it](/assets/2026-12-26-catching-events-over-http-with-evic/evic_ui.svg)
 
 Events are on the left. The one under the cursor is opened on the right, with what its contract said of it and the curl command that asks for it.
 
