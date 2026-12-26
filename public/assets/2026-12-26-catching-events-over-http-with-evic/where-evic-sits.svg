@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-labelledby="evicTitle evicDesc">
+  <title id="evicTitle">Where evic sits between your service's events and your tests</title>
+  <desc id="evicDesc">A flow from left to right. On the left is a box, your service, which publishes events. An arrow labelled events leads to a second box, a bus or a webhook, listing EventBridge, SNS, Kafka, NATS, RabbitMQ and Cloudflare Queues. An arrow labelled listens leads to the third box, evic, one static binary, which keeps what it heard in memory and checks each payload against its AsyncAPI contract. Three arrows labelled HTTP leave evic to a column of three boxes on the right that ask it questions. They are curl or any HTTP client, apic test, where a feature says an event was published, and an AI agent, through evic mcp.</desc>
+  <defs>
+    <style>
+      .h { font-family: 'Lora', Georgia, Cambria, serif; font-size: 14px; font-weight: 700; fill: rgb(34, 41, 57); }
+      .label { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; fill: rgb(34, 41, 57); }
+      .body { font-family: 'Atkinson', system-ui, sans-serif; font-size: 11px; fill: rgb(96, 115, 159); }
+      .pill { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; fill: #fff; }
+      .tag { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 10px; fill: rgb(96, 115, 159); }
+      .tagAccent { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 10px; fill: #2337ff; }
+      .arrow { stroke: rgb(96, 115, 159); fill: none; stroke-width: 1.5; }
+      .arrowAccent { stroke: #2337ff; fill: none; stroke-width: 1.8; }
+      .card { fill: #fff; stroke: rgb(96, 115, 159); }
+      .cardAccent { fill: #dbe4ff; stroke: #2337ff; stroke-width: 1.5; }
+      .cardAsk { fill: #d8f1e1; stroke: #1ea672; }
+    </style>
+    <marker id="evicGrey" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="rgb(96, 115, 159)"/>
+    </marker>
+    <marker id="evicBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#2337ff"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="300" fill="#f8f9fb"/>
+
+  <!-- your service -->
+  <rect x="20" y="100" width="110" height="100" rx="6" class="card"/>
+  <rect x="20" y="100" width="110" height="20" rx="6" fill="rgb(96, 115, 159)"/>
+  <text x="75" y="114" text-anchor="middle" class="pill">YOUR SERVICE</text>
+  <text x="30" y="142" class="h">Publishes</text>
+  <text x="30" y="160" class="body">An event when</text>
+  <text x="30" y="174" class="body">something does</text>
+
+  <path d="M 130 150 L 186 150" class="arrow" marker-end="url(#evicGrey)"/>
+  <text x="157" y="142" text-anchor="middle" class="tag">events</text>
+
+  <!-- the bus -->
+  <rect x="188" y="100" width="120" height="100" rx="6" class="card"/>
+  <rect x="188" y="100" width="120" height="20" rx="6" fill="rgb(96, 115, 159)"/>
+  <text x="248" y="114" text-anchor="middle" class="pill">BUS OR WEBHOOK</text>
+  <text x="198" y="140" class="body">EventBridge, SNS</text>
+  <text x="198" y="156" class="body">Kafka, NATS</text>
+  <text x="198" y="172" class="body">RabbitMQ</text>
+  <text x="198" y="188" class="body">Cloudflare Queues</text>
+
+  <path d="M 308 150 L 366 150" class="arrowAccent" marker-end="url(#evicBlue)"/>
+  <text x="336" y="142" text-anchor="middle" class="tagAccent">listens</text>
+
+  <!-- evic -->
+  <rect x="368" y="100" width="130" height="100" rx="6" class="cardAccent"/>
+  <rect x="368" y="100" width="130" height="20" rx="6" fill="#2337ff"/>
+  <text x="433" y="114" text-anchor="middle" class="pill">EVIC · ONE BINARY</text>
+  <text x="378" y="142" class="h">Keeps events</text>
+  <text x="378" y="160" class="body">In memory, checked</text>
+  <text x="378" y="174" class="body">against a contract</text>
+
+  <!-- answers -->
+  <path d="M 498 132 L 556 60" class="arrowAccent" marker-end="url(#evicBlue)"/>
+  <path d="M 498 150 L 556 150" class="arrowAccent" marker-end="url(#evicBlue)"/>
+  <path d="M 498 168 L 556 240" class="arrowAccent" marker-end="url(#evicBlue)"/>
+  <text x="527" y="142" text-anchor="middle" class="tagAccent">HTTP</text>
+
+  <!-- askers -->
+  <rect x="558" y="28" width="142" height="56" rx="6" class="cardAsk"/>
+  <text x="568" y="50" class="label">curl</text>
+  <text x="568" y="68" class="body">Or any HTTP client</text>
+
+  <rect x="558" y="122" width="142" height="56" rx="6" class="cardAsk"/>
+  <text x="568" y="144" class="label">apic test</text>
+  <text x="568" y="162" class="body">A feature asks</text>
+
+  <rect x="558" y="216" width="142" height="56" rx="6" class="cardAsk"/>
+  <text x="568" y="238" class="label">evic mcp</text>
+  <text x="568" y="256" class="body">An AI agent asks</text>
+</svg>
