@@ -18,7 +18,7 @@ I wrote this on Christmas Eve, after a day of Christmas shopping, wrapping prese
 
 evic is the events half of [apic](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic), which sends the request that causes them.
 
-This post is a quick tour on the made-up payments service that ships inside the binary, then the same steps on a present wrapping workshop of your own. For the detail, go to the [evic docs](https://evic.sh) or [the course](https://evic.sh/learn/).
+This post is a quick tour on the made-up payments service inside the binary, then the same steps on a present wrapping workshop of your own. The detail is in the [evic docs](https://evic.sh) and [the course](https://evic.sh/learn/).
 
 Read on fellow hungovercoder.
 
