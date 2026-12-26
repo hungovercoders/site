@@ -14,7 +14,7 @@ image:
 
 evic is my new CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, so a test can say "this command caused that event" with nothing more than curl.
 
-I'm writing this on Christmas Eve, after a day of Christmas shopping, wrapping presents, eating cheese and bread and sharing treats with the dog.
+I wrote this on Christmas Eve, after a day of Christmas shopping, wrapping presents, eating cheese and bread and sharing treats with the dog. I didn't have the heart to publish it on that magical night and reveal I was doing this when I should've been eating mince pies.
 
 evic is the events half of [apic](/blog/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic), which sends the request that causes them.
 
