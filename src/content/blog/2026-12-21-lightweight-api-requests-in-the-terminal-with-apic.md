@@ -189,19 +189,7 @@ curl -sS \
 
 apic can also run the requests as tests written in [Gherkin](https://cucumber.io/docs/gherkin/), the Given, When, Then format. A test is a `.feature` file, and each line in it is either a request to send or a check on the response.
 
-A request becomes a line you can use by giving it a phrase with `# @step`. This is the first request in `todos.http`:
-
-```http
-### List todos
-# @name list-todos
-# @step I list the todos
-# @assert status == 200
-# @assert body.$.# >= 1
-GET {{baseUrl}}/todos
-Authorization: Bearer {{token}}
-```
-
-The phrase is `I list the todos`. The `login` request from earlier has one too, `I am logged in`. This is the top of `features/todos.feature`, which uses both:
+The feature file comes first, because it says what should happen. This is the top of `features/todos.feature`:
 
 ```gherkin
 Feature: Todos
@@ -216,6 +204,20 @@ Feature: Todos
     Then the response status is 200
     And the response body "$.#" is not "0"
 ```
+
+A line that sends something needs a request behind it, and a request gets its line from a phrase given with `# @step`. This is the first request in `todos.http`, which is the one behind `I list the todos`:
+
+```http
+### List todos
+# @name list-todos
+# @step I list the todos
+# @assert status == 200
+# @assert body.$.# >= 1
+GET {{baseUrl}}/todos
+Authorization: Bearer {{token}}
+```
+
+The `login` request from earlier has a phrase too, `I am logged in`.
 
 Reading the scenario line by line:
 
