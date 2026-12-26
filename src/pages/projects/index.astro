@@ -52,7 +52,7 @@ const started = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', yea
 	<head>
 		<BaseHead
 			title={`Projects | ${SITE_TITLE}`}
-			description="Apps and tools dataGriff has built — live, in progress, and archived."
+			description="Apps and tools dataGriff has built: live, in progress, and archived."
 		/>
 		<style>
 			main {
@@ -221,10 +221,19 @@ const started = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', yea
 					gap: 0.25rem;
 				}
 				.grid {
-					grid-template-columns: 1fr;
+					/* minmax(0, …) so a long address cannot widen a card past the screen */
+					grid-template-columns: minmax(0, 1fr);
 				}
 				.card {
 					padding: 1.25rem 1.3rem;
+				}
+			}
+			/* On the narrowest phones a one-word title and its badge do not fit on
+			   one line, so the badge drops below the title. */
+			@media (max-width: 340px) {
+				.card-head {
+					flex-wrap: wrap;
+					gap: 0.4rem 1rem;
 				}
 			}
 		</style>
