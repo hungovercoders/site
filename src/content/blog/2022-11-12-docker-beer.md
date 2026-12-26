@@ -4,9 +4,9 @@ date: 2022-11-12
 author: dataGriff
 description: Containerize a fastapi application in a docker container and publish this as an azure container app
 tags:
-- azure
-- docker
-- api
+- Azure
+- Docker
+- API
 image:
   path: /assets/2022-11-12-docker-beer/link.png
 ---

@@ -5,7 +5,7 @@ author: dataGriff
 description: Adding Comments to Jekyll Minima Blog on Github Pages with Giscus
 tags:
 - Blog
-- Github
+- GitHub
 - Giscus
 - Jekyll
 image:

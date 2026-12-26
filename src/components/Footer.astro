@@ -1,8 +1,10 @@
 ---
 import { SITE_META_DESCRIPTION, SITE_TITLE } from '../consts';
+import { hasTraining } from '../utils/training';
 import SocialLinks from './SocialLinks.astro';
 
 const today = new Date();
+const showTraining = await hasTraining();
 ---
 
 <footer>
@@ -21,7 +23,7 @@ const today = new Date();
 				<li><a href="/blog">Blog</a></li>
 				<li><a href="/tags">Tags</a></li>
 				<li><a href="/projects">Projects</a></li>
-				<li><a href="/training">Training</a></li>
+				{showTraining && <li><a href="/training">Training</a></li>}
 				<li><a href="/about">About</a></li>
 			</ul>
 		</nav>

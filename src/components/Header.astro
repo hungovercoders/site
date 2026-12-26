@@ -1,8 +1,11 @@
 ---
 import { SITE_TITLE } from '../consts';
+import { hasTraining } from '../utils/training';
 import HeaderLink from './HeaderLink.astro';
 import Search from './Search.astro';
 import SocialLinks from './SocialLinks.astro';
+
+const showTraining = await hasTraining();
 ---
 
 <a href="#main-content" class="skip-link">Skip to content</a>
@@ -16,7 +19,7 @@ import SocialLinks from './SocialLinks.astro';
 			<HeaderLink href="/">Home</HeaderLink>
 			<HeaderLink href="/blog">Blog</HeaderLink>
 			<HeaderLink href="/tags">Tags</HeaderLink>
-			<HeaderLink href="/training">Training</HeaderLink>
+			{showTraining && <HeaderLink href="/training">Training</HeaderLink>}
 			<HeaderLink href="/projects">Projects</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
 		</nav>

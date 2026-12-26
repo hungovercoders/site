@@ -4,7 +4,7 @@ date: 2022-11-27
 author: dataGriff
 description: This is how you can used pydantic models to create schemas from your data model such as JSON schemas and fake data generation
 tags:
-- python
+- Python
 - fastapi
 - pydantic
 image:

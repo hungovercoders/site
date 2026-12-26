@@ -12,6 +12,7 @@ export async function minutesToRead(post: CollectionEntry<'blog'>): Promise<numb
 
 export const tagSlug = (tag: string) => tag.toLowerCase().replace(/\s+/g, '-');
 
-// The site-wide "hungovercoders" tag is on every post and says nothing.
+// The "hungovercoders" tag names the site, not a topic, so it is not shown
+// as a chip and gets no tag page.
 export const visibleTags = (tags?: string[]) =>
 	(tags ?? []).filter((t) => t.toLowerCase() !== 'hungovercoders');

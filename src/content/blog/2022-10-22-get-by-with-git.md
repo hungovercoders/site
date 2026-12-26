@@ -4,8 +4,8 @@ date: 2022-10-22
 author: dataGriff
 description: Covering how to use git and a cheatsheet of the most regularly used commands as well as how to integrate with github
 tags:
-- git
-- github
+- Git
+- GitHub
 image:
   path: /assets/2022-10-22-get-by-with-git/link.png
 ---

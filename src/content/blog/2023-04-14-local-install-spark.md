@@ -5,7 +5,7 @@ author: dataGriff
 description: This is how you can install python, spark and pyspark locally on a windows machine
 tags:
 - spark
-- python
+- Python
 - pyspark
 - windows
 image:

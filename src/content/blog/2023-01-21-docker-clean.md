@@ -4,7 +4,7 @@ date: 2023-01-21
 author: dataGriff
 description: This is how you remove your unused docker containers locally to save a lot of disk space
 tags:
-- docker
+- Docker
 image:
   path: /assets/2023-01-21-docker-clean/link.png
 ---

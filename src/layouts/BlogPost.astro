@@ -9,6 +9,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Giscus from '../components/Giscus.astro';
 import Header from '../components/Header.astro';
 import TocHighlight from '../components/TocHighlight.astro';
+import type { SeriesInfo } from '../utils/series';
 
 type PostLink = { title: string; href: string };
 type Props = CollectionEntry<'blog'>['data'] & {
@@ -16,17 +17,39 @@ type Props = CollectionEntry<'blog'>['data'] & {
 	minutesRead?: number;
 	newer?: PostLink;
 	older?: PostLink;
+	seriesInfo?: SeriesInfo;
 };
 
-const { title, description, date, image, tags, author, headings = [], minutesRead, newer, older } =
-	Astro.props;
+const {
+	title,
+	description,
+	date,
+	updated,
+	image,
+	tags,
+	author,
+	headings = [],
+	minutesRead,
+	newer,
+	older,
+	seriesInfo,
+} = Astro.props;
+// A revision on the day of publication is not worth a second date.
+const showUpdated = updated && updated.toDateString() !== date.toDateString();
 const displayTags = (tags ?? []).filter((t) => t.toLowerCase() !== 'hungovercoders');
 const tocHeadings = headings.filter((h) => h.depth === 2);
 ---
 
 <html lang="en">
 	<head>
-		<BaseHead title={title} description={description} image={image?.path} ogType="article" date={date} />
+		<BaseHead
+			title={title}
+			description={description}
+			image={image?.path}
+			ogType="article"
+			date={date}
+			updated={updated}
+		/>
 		<style>
 			.layout {
 				display: flex;
@@ -95,6 +118,73 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 			.post-tags a:hover {
 				border-color: var(--accent);
 				color: var(--accent);
+			}
+			.series {
+				margin: 0 0 2em;
+				padding: 1rem 1.25rem;
+				border: 1px solid rgb(var(--gray-light));
+				border-left: 4px solid var(--accent);
+				border-radius: 14px;
+				background: rgb(var(--surface));
+			}
+			.series .label,
+			.series-next .label {
+				display: block;
+				margin-bottom: 0.3rem;
+				font-family: var(--font-mono);
+				font-size: 0.72rem;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				color: var(--accent);
+			}
+			.series .name {
+				margin: 0 0 0.5rem;
+				font-family: var(--font-display);
+				font-weight: 700;
+				font-size: 1.05rem;
+				line-height: 1.3;
+				color: rgb(var(--black));
+			}
+			.series ol {
+				margin: 0;
+				padding-left: 1.4em;
+			}
+			.series li {
+				margin: 0.2em 0;
+			}
+			.series li[aria-current] {
+				font-weight: 700;
+				color: rgb(var(--black));
+			}
+			.series-next {
+				display: block;
+				margin: 3rem 0 0;
+				padding: 1rem 1.25rem;
+				border: 1px solid rgb(var(--gray-light));
+				border-left: 4px solid var(--accent);
+				border-radius: 14px;
+				background: rgb(var(--surface));
+				text-decoration: none;
+				color: inherit;
+				transition: border-color 0.15s ease, transform 0.15s ease;
+			}
+			.series-next:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+			.series-next .title-text {
+				display: block;
+				font-family: var(--font-display);
+				font-weight: 700;
+				font-size: 1.05rem;
+				line-height: 1.3;
+				color: rgb(var(--black));
+			}
+			.series-next:hover .title-text {
+				color: var(--accent);
+			}
+			.series-next + .post-nav {
+				margin-top: 1.5rem;
 			}
 			.post-nav {
 				display: grid;
@@ -286,6 +376,14 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 				<div class="title">
 					<div class="meta" data-pagefind-ignore>
 						<FormattedDate date={date} />
+						{showUpdated && (
+							<>
+								<span class="sep">·</span>
+								<span>
+									Updated <FormattedDate date={updated} />
+								</span>
+							</>
+						)}
 						{minutesRead && (
 							<>
 								<span class="sep">·</span>
@@ -310,6 +408,29 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 					<hr />
 				</div>
 				{
+					seriesInfo && (
+						<nav class="series" aria-labelledby="series-name" data-pagefind-ignore>
+							<span class="label">{seriesInfo.label} in the series</span>
+							<p class="name" id="series-name">
+								{seriesInfo.name}
+							</p>
+							<ol>
+								{seriesInfo.parts.map((p) =>
+									p.current ? (
+										<li value={p.part} aria-current="page">
+											{p.title}
+										</li>
+									) : (
+										<li value={p.part}>
+											<a href={p.href}>{p.title}</a>
+										</li>
+									),
+								)}
+							</ol>
+						</nav>
+					)
+				}
+				{
 					tocHeadings.length > 0 && (
 						<details class="toc-mobile" data-pagefind-ignore>
 							<summary>On this page</summary>
@@ -326,6 +447,12 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 					)
 				}
 				<slot />
+				{seriesInfo?.next && (
+					<a class="series-next" href={seriesInfo.next.href} data-pagefind-ignore>
+						<span class="label">Next in this series &rarr;</span>
+						<span class="title-text">{seriesInfo.next.title}</span>
+					</a>
+				)}
 				{(older || newer) && (
 					<nav class="post-nav" aria-label="More posts" data-pagefind-ignore>
 						{older && (

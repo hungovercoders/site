@@ -8,34 +8,105 @@ import {
 
 // Render nothing unless all four required values are set in consts.ts.
 const enabled = Boolean(GISCUS_REPO && GISCUS_REPO_ID && GISCUS_CATEGORY && GISCUS_CATEGORY_ID);
+const discussions = `https://github.com/${GISCUS_REPO}/discussions`;
 ---
 
 {enabled && (
-	<section class="giscus-block" aria-label="Comments" data-pagefind-ignore>
-		<h2>Comments</h2>
+	<section class="giscus-block" aria-labelledby="comments-title" data-pagefind-ignore>
+		<h2 id="comments-title">Comments</h2>
 		<p class="hint">
-			Backed by <a href={`https://github.com/${GISCUS_REPO}/discussions`} target="_blank" rel="noopener">GitHub Discussions</a> via Giscus. You'll need a GitHub account to post.
+			Backed by <a href={discussions} target="_blank" rel="noopener">GitHub Discussions</a> via Giscus. You'll need a GitHub account to post.
 		</p>
-		<script
-			src="https://giscus.app/client.js"
+		{/* Nothing from giscus.app loads until the reader asks for it, so
+		    reading a post contacts no third party beyond the analytics beacon.
+		    The privacy page says so; keep the two in step. */}
+		<div
+			class="giscus-mount"
+			data-giscus-mount
 			data-repo={GISCUS_REPO}
 			data-repo-id={GISCUS_REPO_ID}
 			data-category={GISCUS_CATEGORY}
 			data-category-id={GISCUS_CATEGORY_ID}
-			data-mapping="pathname"
-			data-strict="0"
-			data-reactions-enabled="1"
-			data-emit-metadata="0"
-			data-input-position="bottom"
-			data-theme="preferred_color_scheme"
-			data-lang="en"
-			data-loading="lazy"
-			crossorigin="anonymous"
-			async
-			is:inline
-		/>
+		>
+			<button type="button" class="btn" data-giscus-show>Show comments</button>
+			<p class="note">
+				This loads the comment box from giscus.app. See <a href="/privacy/#comments">privacy</a>.
+			</p>
+		</div>
 	</section>
 )}
+
+<script>
+	const mount = document.querySelector<HTMLElement>('[data-giscus-mount]');
+	const button = mount?.querySelector<HTMLButtonElement>('[data-giscus-show]');
+
+	if (mount && button) {
+		const say = (text: string) => {
+			let status = mount.querySelector<HTMLElement>('[data-giscus-status]');
+			if (!status) {
+				status = document.createElement('p');
+				status.className = 'note';
+				status.setAttribute('role', 'status');
+				status.setAttribute('data-giscus-status', '');
+				mount.append(status);
+			}
+			status.textContent = text;
+			return status;
+		};
+
+		const load = () => {
+			if (mount.hasAttribute('data-loaded')) return;
+			mount.setAttribute('data-loaded', '');
+			mount.querySelectorAll('button, .note').forEach((el) => el.remove());
+			const status = say('Loading comments…');
+
+			const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+			const script = document.createElement('script');
+			script.src = 'https://giscus.app/client.js';
+			script.async = true;
+			script.crossOrigin = 'anonymous';
+			const settings: Record<string, string> = {
+				repo: mount.dataset.repo ?? '',
+				repoId: mount.dataset.repoId ?? '',
+				category: mount.dataset.category ?? '',
+				categoryId: mount.dataset.categoryId ?? '',
+				mapping: 'pathname',
+				strict: '0',
+				reactionsEnabled: '1',
+				emitMetadata: '0',
+				inputPosition: 'bottom',
+				// The site's own light or dark choice, not the operating system's.
+				// The toggle in Header.astro keeps the box in step after that.
+				theme: dark ? 'dark' : 'light',
+				lang: 'en',
+			};
+			Object.entries(settings).forEach(([key, value]) => {
+				script.dataset[key] = value;
+			});
+			script.addEventListener('error', () => {
+				say('The comments could not be loaded. You can still read and join the discussion on GitHub, linked above.');
+			});
+
+			// The loader adds an iframe beside its own script tag. Drop the
+			// "Loading" line once that frame has something to show.
+			new MutationObserver((_, observer) => {
+				const frame = mount.querySelector('iframe');
+				if (!frame) return;
+				observer.disconnect();
+				frame.addEventListener('load', () => status.remove(), { once: true });
+			}).observe(mount, { childList: true, subtree: true });
+
+			mount.append(script);
+		};
+
+		button.addEventListener('click', load);
+
+		// Signing in with GitHub sends the reader back to this page with a
+		// "giscus" value in the address. They asked for comments before they
+		// left, so open the box again without a second click.
+		if (new URLSearchParams(location.search).has('giscus')) load();
+	}
+</script>
 
 <style>
 	.giscus-block {
@@ -52,7 +123,13 @@ const enabled = Boolean(GISCUS_REPO && GISCUS_REPO_ID && GISCUS_CATEGORY && GISC
 		font-size: 0.9rem;
 		margin: 0 0 1.5rem;
 	}
-	.giscus-block .hint a {
+	.giscus-block .hint a,
+	.giscus-mount :global(.note a) {
 		color: var(--accent);
+	}
+	.giscus-mount :global(.note) {
+		color: rgb(var(--gray));
+		font-size: 0.85rem;
+		margin: 0.75rem 0 0;
 	}
 </style>

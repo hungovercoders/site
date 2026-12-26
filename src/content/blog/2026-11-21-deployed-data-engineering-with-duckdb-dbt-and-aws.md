@@ -12,6 +12,9 @@ tags:
   - Data Engineering
 image:
   path: /assets/2026-11-21-deployed-data-engineering-with-duckdb-dbt-and-aws/link.png
+series:
+  name: Data Engineering with DuckDB
+  part: 3
 ---
 
 My one dbt and DuckDB setup now runs in three environments, a laptop, AWS Emulator and real AWS, and I was busting to prove how little config the same beer pipeline needs in each. My day started at the park with a sausage bap for me and an ice-cream for my dog, and continuing the dbt series gave me an excuse to bring in AWS Emulator, my new favourite toy. Read on fellow hungovercoder.

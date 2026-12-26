@@ -5,7 +5,7 @@ author: dataGriff
 description: Dotnet containers in cloud developer environments for a great developer experience
 tags:
 - API
-- .Net
+- .NET
 - Container
 - Gitpod
 image:

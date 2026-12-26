@@ -4,6 +4,9 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Search from '../components/Search.astro';
 import { SITE_TITLE } from '../consts';
+import { hasTraining } from '../utils/training';
+
+const showTraining = await hasTraining();
 ---
 
 <!doctype html>
@@ -58,6 +61,10 @@ import { SITE_TITLE } from '../consts';
 				gap: var(--space-4);
 				text-align: left;
 			}
+			/* An odd card out takes the full row, so three cards do not leave a hole. */
+			.grid > .card:last-child:nth-child(odd) {
+				grid-column: 1 / -1;
+			}
 			.card {
 				display: block;
 				padding: var(--space-5);
@@ -109,10 +116,14 @@ import { SITE_TITLE } from '../consts';
 					<h3>Blog →</h3>
 					<p>Walkthroughs, opinions, and the occasional hangover.</p>
 				</a>
-				<a class="card" href="/training">
-					<h3>Training →</h3>
-					<p>Hands-on lesson series built end-to-end.</p>
-				</a>
+				{
+					showTraining && (
+						<a class="card" href="/training">
+							<h3>Training →</h3>
+							<p>Hands-on lesson series built end-to-end.</p>
+						</a>
+					)
+				}
 				<a class="card" href="/projects">
 					<h3>Projects →</h3>
 					<p>Live apps, work-in-progress, archived experiments.</p>
