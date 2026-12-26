@@ -211,4 +211,19 @@ test.describe('Site features under the real headers', () => {
 
 		expectNoRefusals(refusals, 'fonts');
 	});
+
+	// 360px is a common Android width; 320px is the narrowest phone and the width
+	// a page must reflow to without sideways scrolling (WCAG 1.4.10).
+	for (const width of [320, 360]) {
+		test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			const { href } = await newestPost(page);
+			for (const path of ['/', '/blog/', '/tags/', '/projects/', '/about/', '/privacy/', '/404.html', href]) {
+				await page.goto(path);
+				await page.evaluate(() => document.fonts.ready);
+				const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+				expect(pageWidth, `${path} is ${pageWidth}px wide on a ${width}px screen`).toBeLessThanOrEqual(width);
+			}
+		});
+	}
 });
