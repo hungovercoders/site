@@ -167,4 +167,48 @@ test.describe('Site features under the real headers', () => {
 
 		expectNoRefusals(refusals, 'series post');
 	});
+
+	// The three fonts are files in the build (astro.config.mjs). Every face the
+	// page declares is loaded here, whether or not this post happens to use it.
+	test('the fonts load from the site and their licences are served', async ({ page, request }) => {
+		const refusals = watchCsp(page);
+		const fontResponses: { url: string; status: number }[] = [];
+		page.on('response', (response) => {
+			if (/\.(woff2?|ttf|otf)(\?|$)/.test(response.url())) {
+				fontResponses.push({ url: response.url(), status: response.status() });
+			}
+		});
+
+		const { href } = await newestPost(page);
+		await page.goto(href);
+		await page.waitForLoadState('networkidle');
+		await page.evaluate(() => document.fonts.ready);
+
+		// The faces named "… fallback" point at fonts installed on the reader's
+		// machine and are not files of this site.
+		const faces = await page.evaluate(async () => {
+			const own = [...document.fonts].filter((face) => !face.family.includes('fallback'));
+			await Promise.allSettled(own.map((face) => face.load()));
+			return own.map((face) => ({ family: face.family, weight: face.weight, status: face.status }));
+		});
+		for (const family of ['Atkinson', 'Lora', 'JetBrains Mono']) {
+			const ofFamily = faces.filter((face) => face.family.includes(family));
+			expect(ofFamily.length, `the page should declare ${family}`).toBeGreaterThan(0);
+			for (const face of ofFamily) {
+				expect(face.status, `${family} ${face.weight} should load`).toBe('loaded');
+			}
+		}
+
+		expect(fontResponses.length, 'the post should request font files').toBeGreaterThan(0);
+		for (const { url, status } of fontResponses) {
+			expect(new URL(url).origin, `${url} should come from the site itself`).toBe(new URL(page.url()).origin);
+			expect(status, `${url} should load`).toBe(200);
+		}
+
+		const licences = await request.get('/font-licences.txt');
+		expect(licences.status(), 'the font licences should be served').toBe(200);
+		expect((await licences.text()).match(/SIL OPEN FONT LICENSE Version 1\.1/g) ?? []).toHaveLength(3);
+
+		expectNoRefusals(refusals, 'fonts');
+	});
 });

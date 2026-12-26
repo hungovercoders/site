@@ -29,7 +29,7 @@ scripts/             Build: fetch-training-repos.sh, link-local-repos.sh
                      Markdown plugins: remark-reading-time, rehype-image-sizes, rehype-image-links, rehype-table-wrap
                      Share images: generate-share-image.mjs, regenerate-all-share-images.mjs
                      Config helpers: has-training-lessons.mjs, post-dates.mjs. Gate: check-openers.mjs. One-off migrations: migrate-jekyll-posts.py, strip-manual-tocs.mjs
-tests/               site-features.spec.ts: search and comments used in a browser under the real headers
+tests/               site-features.spec.ts: search, comments, series links and fonts used in a browser under the real headers
 training-repos/      Gitignored — populated at build by fetch-training-repos.sh
 redirects/           Separate worker that 301s the old blog.hungovercoders.com addresses to the apex
 .ss/                 Slopstopper install markers. The checks themselves come from the pinned slopstopper-cli;
@@ -55,6 +55,12 @@ To add a new training series: create `learn.<topic>` following the `content/` + 
 ## Post images and the feed
 
 `scripts/rehype-image-sizes.mjs` runs on every markdown image at build time: it reads the file under `public/` and sets `width` and `height`, makes every image after a post's first lazy, and makes the fallback image inside a `<video>` lazy so that it is never downloaded by a browser that plays the video. `scripts/rehype-image-links.mjs` then wraps each image in a link for `src/components/ImageZoom.astro`. `src/pages/rss.xml.js` builds `/rss.xml` newest first, with each post's visible tags as categories and its author as `dc:creator`.
+
+## Fonts
+
+The site serves three fonts: Atkinson Hyperlegible for body text, Lora for headings and JetBrains Mono for code. All three come from Fontsource npm packages (`@fontsource/atkinson-hyperlegible`, `@fontsource/lora`, `@fontsource/jetbrains-mono`), pinned by the lockfile, and `astro.config.mjs` points Astro's local font provider at the upright Latin WOFF2 file for each weight. A build makes no font requests, so it cannot quietly fall back when a font service is down, and a missing font file fails the build. To add a weight, add it to the list in `astro.config.mjs`.
+
+The fonts are under the SIL Open Font Licence 1.1 and are served unmodified. The files carry their copyright notice but not the licence text, so `src/pages/font-licences.txt.ts` serves the three licences at `/font-licences.txt`, read from the same packages, and the footer links to it.
 
 ## Post dates and series
 
@@ -85,7 +91,7 @@ Only content marked `data-pagefind-body` is indexed: the `<article>` in `BlogPos
 - `/training/<series>/` and `/training/<series>/<lesson>/` — lessons sourced from sibling `learn.*` repos
 - `/tags/` and `/tags/<tag>/` — every tag, and the posts under one
 - `/privacy` — privacy statement
-- `/rss.xml`, `/llms.txt`, `/sitemap-index.xml` — feed, agent index and sitemap
+- `/rss.xml`, `/llms.txt`, `/sitemap-index.xml`, `/font-licences.txt` — feed, agent index, sitemap and the licences of the fonts served
 - any other address — `src/pages/404.astro`
 
 The apex `hungovercoders.com` is the canonical host and the `site` worker serves it directly. `www.hungovercoders.com` is bound to the same worker and serves the same pages; it does not redirect yet (see [deployment/](../deployment/README.md)). The separate worker in `redirects/` handles only `blog.hungovercoders.com`, sending each old address to its new one on the apex with a 301.

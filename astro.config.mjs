@@ -21,6 +21,15 @@ const showTraining = hasTrainingLessons();
 // Each post's `updated` date, or its `date`, becomes its <lastmod> in the sitemap.
 const lastModified = postDates();
 
+// The upright Latin files of a Fontsource package, one per weight.
+const fontsource = (family, weights) =>
+	weights.map((weight) => ({
+		src: [`./node_modules/@fontsource/${family}/files/${family}-latin-${weight}-normal.woff2`],
+		weight,
+		style: 'normal',
+		display: 'swap',
+	}));
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://hungovercoders.com',
@@ -54,44 +63,30 @@ export default defineConfig({
 		},
 	},
 
+	// All three fonts come from Fontsource npm packages, pinned by the lockfile,
+	// so a build makes no font requests: a Google Fonts outage cannot deploy the
+	// site in fallback fonts. Each package carries its Open Font Licence text.
 	fonts: [
 		{
 			provider: fontProviders.local(),
 			name: 'Atkinson',
 			cssVariable: '--font-body',
 			fallbacks: ['system-ui', 'sans-serif'],
-			options: {
-				variants: [
-					{
-						src: ['./src/assets/fonts/atkinson-regular.woff'],
-						weight: 400,
-						style: 'normal',
-						display: 'swap',
-					},
-					{
-						src: ['./src/assets/fonts/atkinson-bold.woff'],
-						weight: 700,
-						style: 'normal',
-						display: 'swap',
-					},
-				],
-			},
+			options: { variants: fontsource('atkinson-hyperlegible', [400, 700]) },
 		},
 		{
-			provider: fontProviders.google(),
+			provider: fontProviders.local(),
 			name: 'Lora',
 			cssVariable: '--font-display',
 			fallbacks: ['Georgia', 'Cambria', 'serif'],
-			weights: [600, 700],
-			styles: ['normal'],
+			options: { variants: fontsource('lora', [600, 700]) },
 		},
 		{
-			provider: fontProviders.google(),
+			provider: fontProviders.local(),
 			name: 'JetBrains Mono',
 			cssVariable: '--font-mono',
 			fallbacks: ['Menlo', 'Consolas', 'monospace'],
-			weights: [400, 700],
-			styles: ['normal'],
+			options: { variants: fontsource('jetbrains-mono', [400, 700]) },
 		},
 	],
 
