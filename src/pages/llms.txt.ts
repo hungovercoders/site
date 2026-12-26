@@ -40,7 +40,7 @@ export async function GET() {
 
 > ${SITE_DESCRIPTION}
 
-The site of dataGriff — writing on full-stack development, data engineering, DevOps and building with AI. This file follows the llmstxt.org convention: a curated map of the site's content for AI assistants. It is generated at build time from the site's content collections, so it always reflects what is currently published.
+The site of dataGriff, writing on full-stack development, data engineering, DevOps and building with AI. This file follows the llmstxt.org convention: a curated map of the site's content for AI assistants. It is generated at build time from the site's content collections, so it always reflects what is currently published.
 
 ## Core pages
 

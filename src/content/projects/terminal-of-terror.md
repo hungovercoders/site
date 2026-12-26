@@ -1,6 +1,6 @@
 ---
 title: Terminal of Terror
-description: Classic monsters, folklore and cryptids in your terminal — an explorer, quizzes and nightly rituals, hosted by Count Cathode.
+description: Classic monsters, folklore and cryptids in your terminal, with an explorer, quizzes and nightly rituals, hosted by Count Cathode.
 url: https://terminalofterror.com
 status: live
 started: 2025-11-01

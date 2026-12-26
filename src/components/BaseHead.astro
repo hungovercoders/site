@@ -142,7 +142,7 @@ const articleLd = ogType === 'article' && date
 <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
 {articleLd && <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />}
 
-<!-- Cloudflare Web Analytics — cookieless, no consent banner required (see /privacy) -->
+<!-- Cloudflare Web Analytics: cookieless, no consent banner required (see /privacy) -->
 {CF_BEACON_TOKEN && (
 	<script
 		is:inline
