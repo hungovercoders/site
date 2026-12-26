@@ -10,6 +10,9 @@ tags:
   - CLI
 image:
   path: /assets/2026-12-26-catching-events-over-http-with-evic/link.png
+series:
+  name: Testing APIs and Events from the Terminal
+  part: 2
 ---
 
 evic is my new CLI that catches events from a message bus or a webhook and answers questions about them over HTTP, so a test can say "this command caused that event" with nothing more than curl.
