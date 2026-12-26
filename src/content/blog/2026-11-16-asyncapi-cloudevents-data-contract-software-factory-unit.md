@@ -12,6 +12,9 @@ tags:
   - Claude Code
 image:
   path: /assets/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/link.png
+series:
+  name: The Software Factory Unit
+  part: 2
 ---
 
 Events and data contracts were the natural next steps for my [BDD and contract driven Lambda template](https://github.com/hungovercoders/template-aws-api), and I was busting to prove a true full stack API driven by testable specs and run locally on AWS Emulator. For me full stack includes messages in on a queue, events out on EventBridge and a data contract over those events in S3, with the feature files and contracts you write doubling as the tests. It all follows on from [Saturday's post](/blog/2026-11-14-repeatable-unit-of-a-software-factory/). Read on fellow hungovercoder and bring your own business logic.

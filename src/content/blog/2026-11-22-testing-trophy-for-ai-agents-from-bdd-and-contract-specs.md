@@ -11,6 +11,9 @@ tags:
   - Claude Code
 image:
   path: /assets/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/link.png
+series:
+  name: The Software Factory Unit
+  part: 3
 ---
 
 I went looking for the test pyramid in my spec driven Lambda template and found a trophy instead, a suite that is mostly integration tests. An AI agent reads the feature files and contracts to learn what to build, then the same files run as the tests.

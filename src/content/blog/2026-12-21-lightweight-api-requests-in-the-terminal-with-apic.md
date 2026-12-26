@@ -9,6 +9,9 @@ tags:
   - CLI
 image:
   path: /assets/2026-12-21-lightweight-api-requests-in-the-terminal-with-apic/link.png
+series:
+  name: Testing APIs and Events from the Terminal
+  part: 1
 ---
 
 I enjoyed using [Harlequin](https://harlequin.sh) so much that I wanted a tool like it for APIs, one that was CLI and agent first. So I built [apic](https://apic.sh), one static binary that runs plain `.http` files from the terminal, CI or an AI agent.
