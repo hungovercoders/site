@@ -33,7 +33,7 @@ The last row matters as much as the others. The pattern leaves the code and the 
 
 ## Biscuit Needs a Home Visit
 
-Biscuit is the made up rescue dog from that post. The Morgans have Biscuit on hold until Friday. The Patels are next in the queue, and they have a cat. The Joneses are behind them, with no pets.
+Biscuit is the made up rescue dog from [We Defined Full Stack Wrong](/blog/2027-01-01-we-defined-full-stack-wrong/#who-gets-biscuit). The Morgans have Biscuit on hold until Friday. The Patels are next in the queue, and they have a cat. The Joneses are behind them, with no pets.
 
 During the week the centre finds out that Biscuit isn't safe with cats. Friday ends, the Morgans haven't visited, and the hold goes to the Joneses.
 
