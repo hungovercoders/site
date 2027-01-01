@@ -2,7 +2,7 @@
 title: We Defined Full Stack Wrong
 date: 2027-01-01
 author: dataGriff
-description: Full stack should mean the API, the event and the data contract, because the points where systems integrate are where the skill is
+description: Everyone may soon have their own personal UI, so the full stack skills worth having are the API, event and data contracts behind them
 tags:
   - Full Stack
   - OpenAPI
@@ -13,9 +13,11 @@ image:
   path: /assets/2027-01-01-we-defined-full-stack-wrong/link.png
 ---
 
-Full stack should mean you can design an API contract, an event contract and a data contract. I think we defined it wrong when we settled on UI through to API.
+Full stack should mean you can design an API contract, an event contract and a data contract. That title is knowingly click bait, with a hint of truth in it.
 
-The integration points are the important bit, and getting them right is the skill. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/) as well as HTTP. This post is the argument for it, with one beer as the example.
+We may not have defined it wrong. The question I'm really asking is which foundation skills we should want now. People are likely to make their own completely personal experiences, with UX tailored to one person, and the behaviour and outcomes behind them are the key thing to solve once.
+
+That puts the skill at the integration points. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/) as well as HTTP. This post is the argument for it, with one beer as the example.
 
 Read on fellow hungovercoder.
 
@@ -25,9 +27,9 @@ Look up full stack and you get the same answer most places. [roadmap.sh](https:/
 
 That describes a real job, and plenty of people are good at it. It also describes one application from top to bottom, as if nothing else will ever need to talk to it. Most software has neighbours. Another team's service wants to know when something changed, and an analyst wants last year's numbers. Neither of them will ever open your UI.
 
-![Two panels. The left panel, full stack as we defined it, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, full stack as the contracts, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The UI appears in the API contract box as one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
+![Two panels. The left panel, full stack as we defined it, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, full stack as the contracts, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The API contract box says every UI is one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
 
-On the right, the UI is one of the API's callers. The database has gone from the picture because nobody outside the service should be reading it.
+On the right, a UI is one of the API's callers, and there can be as many of them as you like. The database has gone from the picture because nobody outside the service should be reading it.
 
 ## One Beer and Three Contracts
 
@@ -89,11 +91,23 @@ The questions are hard too. What happens when the same message arrives twice? Do
 
 My own template has an example. After the agent had built the events, I asked which EventBridge it had used and [whether they were really CloudEvents if they sat in an envelope](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). The answer was "partly". If I did it again I'd explore the other options before committing to EventBridge blindly.
 
-## The Middle Is Getting Cheaper
+## A Screen Each
 
-Claude Code wrote the code inside that service. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/).
+Picture the beer catalogue with a different UI for everyone who uses it. One person wants a big button for the last thing they drank, another wants a spreadsheet, and somebody else only ever talks to an agent. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
 
-An agent can have another go at a function until the tests pass. It can't ring up the team who consume your event and ask what they need from it. That conversation ends up in a contract, and somebody has to be good at having it.
+It matters a lot if they disagree about what a rating is. This is from the template's feature files.
+
+```gherkin
+@operation:receive_beer_rating
+Scenario: A rating delivered twice counts once
+  When the taproom sends the same rating of 5 for "Morning After" twice
+  And the taproom sends a rating of 3 for "Morning After"
+  Then "Morning After" comes to have 2 ratings averaging 4
+```
+
+That's behaviour with an outcome, and it has to be true behind every one of those screens. Solve it once behind a contract and the next hundred UIs get it for free. Leave it in the UI and each one has to solve it again.
+
+Claude Code wrote the code inside that service too. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
 
 ## Somebody Did Say This Before
 

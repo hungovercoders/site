@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" role="img" aria-labelledby="fsT fsD">
 <title id="fsT">Full stack as we defined it, and full stack as three contracts</title>
-<desc id="fsD">Two panels. The left panel, full stack as we defined it, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, full stack as the contracts, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now, the UI included. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later.</desc>
+<desc id="fsD">Two panels. The left panel, full stack as we defined it, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, full stack as the contracts, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now, every UI included. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later.</desc>
 <defs><style>
 .h { font-family: 'Lora', Georgia, Cambria, serif; font-size: 15px; font-weight: 700; fill: rgb(34, 41, 57); }
 .b { font-family: 'Atkinson', system-ui, sans-serif; font-size: 12.5px; fill: rgb(34, 41, 57); }
@@ -35,7 +35,7 @@
 <rect x="450" y="66" width="234" height="22" rx="6" fill="#e16e3c"/>
 <text x="567.0" y="81" text-anchor="middle" class="pill">API CONTRACT</text>
 <text x="462" y="108" class="b">Callers who want an answer now,</text>
-<text x="462" y="126" class="b">the UI included</text>
+<text x="462" y="126" class="b">every UI included</text>
 <text x="672" y="140" text-anchor="end" class="m">openapi.yaml</text>
 <rect x="450" y="168" width="234" height="82" rx="6" fill="#fee5d9" stroke="#e16e3c" stroke-width="1.5"/>
 <rect x="450" y="168" width="234" height="22" rx="6" fill="#e16e3c"/>
