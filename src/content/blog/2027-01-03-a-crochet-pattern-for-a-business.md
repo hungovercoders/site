@@ -15,7 +15,7 @@ image:
 
 A crochet pattern goes online and a stranger makes the same blanket from it, in their own colours. I want to do that with an entire business: write its specifications down, put them online, and hand them to agents to build.
 
-That's what [sysspec](https://sysspec.dev) is for. On Friday I said [it would get a post of its own](/blog/2027-01-01-we-defined-full-stack-wrong/#a-better-question), and this is it. We'll write the pattern for a small dog rescue centre, have one of its services made twice in two languages, and then drop a stitch on purpose to see who notices.
+That's what [sysspec](https://sysspec.dev) is for. On Friday I said [it would get a post of its own](/blog/2027-01-01-we-defined-full-stack-wrong/#a-better-question), and this is it. We'll write the pattern for a small dog rescue centre, have it made by agents that have never seen it before, and drop a stitch on purpose to see who notices.
 
 Read on fellow hungovercoder.
 
@@ -113,7 +113,21 @@ A fifth check, which replays the pattern's example messages, wasn't run. The thi
 
 With Visits running beside it, either version of Holds gives Biscuit to the Joneses, and Visits books them in by 15 January. You can swap the Node one for the Python one and Visits carries on as before.
 
-There's a catch in that test. Claude Code wrote the pattern as well, so it had seen the answers. The harder test is an agent that has only ever seen the pattern.
+There's a catch in that test. Claude Code wrote the pattern as well, so it had seen the answers.
+
+## Handing It to Somebody New
+
+The fair test is an agent that has only ever seen the pattern. Two fresh ones were given the released specs, sysspec and its instructions for building a service. One made Holds in Go, the other made Visits in Python, and neither was shown any earlier version.
+
+Both passed `verify` on their first run, and neither took much more than three minutes. Put together, they gave Biscuit to the Joneses and booked the visit for 15 January, the same as before.
+
+They also came back with a list of everything they'd had to guess. Nobody had said what happens when a hold runs out and there's no other family waiting. The Node version lets Biscuit go, so anyone can ask. The Go version leaves Biscuit on hold for the Morgans, who never turned up.
+
+![A flow from left to right. A grey box, Friday ends, the Morgans never came and nobody else is waiting, has arrows to two purple boxes. In the Node version the hold has gone and Biscuit is free. In the Go version the Morgans still have the hold. Both have arrows to one green box, verify, which passes both.](/assets/2027-01-03-a-crochet-pattern-for-a-business/two-answers.svg)
+
+Both versions pass, because no scenario covers it. They found a bigger hole as well. The pattern keeps saying "the Morgans have not visited", and there's no way to tell Holds that somebody has. A family that did visit would still lose the dog.
+
+Neither of those is a coding mistake. They're questions for the rescue centre, and each answer is another scenario.
 
 ## Dropping a Stitch
 
@@ -149,11 +163,11 @@ Making the rescue centre turned up three things that a pattern for a whole busin
 
 - **Take the whole pattern.** You pin one service at a time. Nothing yet says "give me the rescue centre" and fetches all of it, at versions that belong together.
 - **Check the pieces together.** Each service is verified alone. Running Holds and Visits together and following Biscuit through both was a script on the side.
-- **Measure the data.** The data contract for `dog_holds` is checked as a document, but `verify` doesn't look at the rows a service writes. The test for Holds had to open the file itself.
+- **Measure the data.** The data contract for `dog_holds` is checked as a document, but `verify` doesn't look at the rows a service writes, and nothing says where they should live. The Node version wrote them to a file and the Go version put them at a web address of its own.
 
 ## Would You Make One
 
-Two services is a long way from a real business. Somebody still has to sit with the people who run it and ask what happens when the next family has a cat. An agent can type up the answer, but it can't know it.
+Two services is a long way from a real business. Somebody still has to sit with the people who run it and ask what happens when the next family has a cat. An agent can type up the answer, and it can tell you which questions you forgot, but it can't know the answer for you.
 
 Once that answer is written down, nobody has to work it out again. Another rescue centre could take the same pattern, change the seven days to ten, and have it made in whatever they like to run.
 
