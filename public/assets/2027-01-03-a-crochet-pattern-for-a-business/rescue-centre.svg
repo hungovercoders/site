@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" role="img" aria-labelledby="t d">
+<title id="t">The two services in the rescue centre</title>
+<desc id="d">A flow from left to right. A grey box, Friday ends and the Morgans have not visited, leads to a blue box, the Holds service, which skips the Patels because of their cat, picks the Joneses and writes down what ended. Two arrows leave it. One, labelled holds.moved.v1, goes to a second blue box, the Visits service, which books the Joneses a home visit. The other goes to an orange box, dog_holds, the record of every hold that has ended.</desc>
+<defs><style>
+.b { font-family: 'Atkinson', system-ui, sans-serif; font-size: 13px; fill: rgb(34, 41, 57); }
+.m { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; fill: rgb(96, 115, 159); }
+.pill { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; fill: #fff; }
+.f { stroke: rgb(96, 115, 159); fill: none; stroke-width: 1.8; }
+.spec { fill: #fee5d9; stroke: #e16e3c; stroke-width: 1.5; } .specH { fill: #e16e3c; }
+.svc { fill: #fff; stroke: #2337ff; stroke-width: 1.5; } .svcH { fill: #2337ff; }
+.old { fill: #fff; stroke: rgb(96, 115, 159); stroke-width: 1.5; } .oldH { fill: rgb(96, 115, 159); }
+.yarn { fill: #fff; stroke: #7350dc; stroke-width: 1.5; } .yarnH { fill: #7350dc; }
+.ok { fill: #d8f1e1; stroke: #1ea672; stroke-width: 1.5; } .okH { fill: #1ea672; }
+.bg { fill: #f8f9fb; } .tip { fill: rgb(96, 115, 159); }
+</style><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" class="tip"/></marker></defs>
+<rect width="720" height="236" class="bg"/>
+<rect x="20" y="79" width="150" height="70" rx="6" class="old"/>
+<rect x="20" y="79" width="150" height="22" rx="6" class="oldH"/>
+<text x="95.0" y="94" text-anchor="middle" class="pill">FRIDAY ENDS</text>
+<text x="32" y="121" class="b">The Morgans</text>
+<text x="32" y="139" class="b">have not visited</text>
+<rect x="230" y="70" width="200" height="88" rx="6" class="svc"/>
+<rect x="230" y="70" width="200" height="22" rx="6" class="svcH"/>
+<text x="330.0" y="85" text-anchor="middle" class="pill">HOLDS</text>
+<text x="242" y="112" class="b">Skips the Patels, a cat</text>
+<text x="242" y="130" class="b">Picks the Joneses</text>
+<text x="242" y="148" class="b">Writes down what ended</text>
+<rect x="510" y="20" width="190" height="70" rx="6" class="svc"/>
+<rect x="510" y="20" width="190" height="22" rx="6" class="svcH"/>
+<text x="605.0" y="35" text-anchor="middle" class="pill">VISITS</text>
+<text x="522" y="62" class="b">Books the Joneses</text>
+<text x="522" y="80" class="b">a home visit</text>
+<rect x="510" y="146" width="190" height="70" rx="6" class="spec"/>
+<rect x="510" y="146" width="190" height="22" rx="6" class="specH"/>
+<text x="605.0" y="161" text-anchor="middle" class="pill">DOG_HOLDS</text>
+<text x="522" y="188" class="b">Every hold that</text>
+<text x="522" y="206" class="b">has ended</text>
+<path d="M170,114 L226,114" class="f" marker-end="url(#ar)"/>
+<path d="M430,98 C470,98 470,55 506,55" class="f" marker-end="url(#ar)"/>
+<path d="M430,130 C470,130 470,181 506,181" class="f" marker-end="url(#ar)"/>
+<text x="440" y="46" text-anchor="middle" class="m">holds.moved.v1</text>
+</svg>
