@@ -25,7 +25,7 @@ Read on fellow hungovercoder.
 
 Look up full stack and you get the same answer most places. [roadmap.sh](https://roadmap.sh/full-stack) says a full stack developer is "someone who can work on both the front-end and the back-end of an application". [MongoDB](https://www.mongodb.com/resources/basics/full-stack-development) says it covers "both the front-end and back-end development".
 
-That describes a real job, and plenty of people are good at it. It also describes one application from top to bottom, as if nothing else will ever need to talk to it. Most software has neighbours. Another team's service wants to know when something changed, and an analyst wants last year's numbers. Neither of them will ever open your UI.
+That describes a real job, and plenty of people are good at it. It also describes one application from top to bottom, as if it lived on its own. Most software doesn't. Another team's service wants to know when something changed, and an analyst wants last year's numbers. Neither of them will ever open your UI.
 
 ![Two panels. The left panel, full stack as we defined it, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, full stack as the contracts, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The API contract box says every UI is one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
 
@@ -33,7 +33,7 @@ On the right, a UI is one of the API's callers, and there can be as many of them
 
 ## One Dog and Three Contracts
 
-Take a rescue centre that holds a dog for one household at a time, and a dog called Biscuit that three households want. The centre, the households and Biscuit are made up, and there's no code behind them. The contracts are enough to see the skill.
+Take a rescue centre that holds a dog for one household at a time, and a dog called Biscuit that three households want. The centre, the households and Biscuit are made up, and there's no code behind them, only the feature file and the contracts.
 
 Start with the behaviour.
 
@@ -50,7 +50,9 @@ Scenario: A lapsed hold goes to the next household the dog can live with
   And one "hold moved" event is published, from the Morgans to the Joneses
 ```
 
-A hold has lapsed, a queue has moved, somebody has been skipped for a good reason and seven more days have started. Nobody pressed a button to make any of it happen, so there's no screen to put it behind. It still has to reach three different readers.
+![A flow from left to right in three columns. First, a grey box, before Friday ends: the Morgans have the hold, the Patels are first in the queue with a cat, the Joneses are second with no pets. An arrow labelled no visit leads to a blue box, after Friday ends: the Joneses have the hold for 7 days, the Patels are skipped because of their cat, the Morgans have lapsed. Three arrows lead from it to three orange boxes. API contract: the Joneses ask and the status is held. Event contract: hold_moved, from the Morgans to the Joneses. Data contract: a row for the Morgans with the outcome lapsed.](/assets/2027-01-01-we-defined-full-stack-wrong/hold-moves.svg)
+
+Nobody pressed a button to make any of that happen, so no screen owns it. Three different readers still need to hear about it.
 
 The Joneses want to know where they stand, right now. The [OpenAPI](https://www.openapis.org) contract gives their request one answer with two shapes. They have the dog until a date, or they have a place in the queue.
 
@@ -86,7 +88,7 @@ passed_over:
   description: Households skipped on the way, and why.
 ```
 
-Months later somebody asks how long dogs wait for a home and how often a cat gets in the way. The data contract, written in the [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/home), keeps a row for every hold and says what may be known about the people in it.
+Months later somebody asks how long dogs wait for a home and how often a cat gets in the way. The data contract, written in the [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/home), keeps a row for every hold that has ended, with the days it started and ended, and says what may be known about the people in it.
 
 ```yaml
 - name: household_id
@@ -297,7 +299,7 @@ slaProperties:
 schema:
   - name: dog_holds
     logicalType: object
-    description: One row for every hold a dog has had
+    description: One row for every hold that has ended
     properties:
       - name: dog_id
         logicalType: string
@@ -312,6 +314,16 @@ schema:
         required: true
         classification: restricted
         description: An id and never a name. Blanked when a household asks to be forgotten.
+      - name: held_from
+        logicalType: date
+        required: true
+        classification: public
+        description: The day the hold started
+      - name: ended_on
+        logicalType: date
+        required: true
+        classification: public
+        description: The day the hold ended, whatever the outcome
       - name: outcome
         logicalType: string
         required: true
@@ -338,7 +350,7 @@ Each contract goes wrong in its own way.
 
 The questions behind those fields are the hard part. What happens when Friday's event arrives after Saturday's? Do the Patels get told why they were skipped, and is the kennel allowed to see it? What is left in the data when the Morgans ask to be forgotten? A framework won't answer those for you, and a UI won't show you that nobody asked.
 
-My [Lambda template](https://github.com/hungovercoders/template-aws-api) has all three contracts on a working service, and the events raised a question of their own. After the agent had built the events, I asked which EventBridge it had used and [whether they were really CloudEvents if they sat in an envelope](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). The answer was "partly". If I did it again I'd explore the other options before committing to EventBridge blindly.
+My [Lambda template](https://github.com/hungovercoders/template-aws-api) has all three contracts on an example service that runs locally. Once the events were in, I asked which EventBridge it had used and [whether they were really CloudEvents if they sat in an envelope](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). The answer was "partly". If I did it again I'd explore the other options before committing to EventBridge blindly.
 
 ## A Screen Each
 
@@ -346,7 +358,7 @@ Picture the rescue centre with a different UI for everyone who uses it. One pers
 
 It matters a lot if they disagree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
 
-That scenario is behaviour with an outcome, and it has to be true behind every one of those screens. Solve it once behind a contract and the next hundred UIs get it for free. Leave it in the UI and each one has to solve it again.
+The cat rule has to hold behind every one of those screens. Put it behind the contract and it is written once. Put it in the UI and everybody who makes their own has to write it again, and get it right.
 
 Claude Code wrote the code inside my template too. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
 
@@ -354,7 +366,7 @@ Claude Code wrote the code inside my template too. What it needed from a person 
 
 Around 2002, by [Steve Yegge's account](https://courses.cs.washington.edu/courses/cse452/22wi/papers/yegge-platform-rant.html), Jeff Bezos told every team at Amazon to expose its data and functionality through service interfaces. No team could read another's data store directly. Yegge remembers the technology being left open, with "HTTP, Corba, Pubsub, custom protocols" all allowed.
 
-Data and functionality, over a request or a published message. That's close to all three contracts, and the UI doesn't get a mention.
+That covers data as well as functionality, and published messages as well as requests, so it's close to all three contracts. The UI doesn't get a mention.
 
 ## Three Files for One Event
 
