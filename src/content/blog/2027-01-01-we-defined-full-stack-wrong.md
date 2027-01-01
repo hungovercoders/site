@@ -16,7 +16,7 @@ image:
 
 I was halfway up Garth Mountain in the snow this morning, properly cold, listening to [Boris Cherny on Lex Fridman](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript), and I got to wondering why we still ask "are you full stack?" We know what it means, the UI through to the API. But soon everyone could have their own personal UI, made just for them, so that question isn't searching for the foundation skills we should want now.
 
-The behaviour and outcomes behind all those screens are the thing to solve once. The skill is in the integration points: the API, event and data contracts. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/), and this post is the argument for it.
+The behaviour and outcomes behind all those screens are the thing to solve once. The skill is in the behaviour and the integration points: the feature files, and the API, event and data contracts. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/), and this post is the argument for it.
 
 So yes, the title is knowingly click bait, with a hint of truth in it. Maybe we didn't define it wrong. We're just asking the wrong question.
 
@@ -30,7 +30,7 @@ That's a real job, and plenty of people are good at it. Ask for it, though, and 
 
 ![Two panels. The left panel, what we ask for, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, what we should ask for, starts with a purple box, the feature file, holds.feature, which says what should happen. An arrow leads down from it to a blue box, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The API contract box says every UI is one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
 
-On the right, everything starts with the feature file. It says what should happen, in plain words, before anyone writes any code. The three contracts are how everybody outside the service gets to rely on it.
+On the right, everything starts with the feature file. It says what should happen, in plain words. The three contracts are how everybody outside the service gets to rely on it.
 
 A UI is one of the API's callers, and there can be as many of them as you like. The database has gone from the picture because nobody outside the service should be reading it.
 
@@ -50,7 +50,7 @@ During the week the centre finds out that Biscuit isn't safe with cats. Then Fri
 
 ### The Centre Agrees the Rules
 
-That's the behaviour, and everything else rests on it. Before there's any code or any contract, somebody has to agree what happens when a hold runs out and the next family has a cat.
+What happened to Biscuit is the behaviour, and everything else rests on it. Before there's any code or any contract, somebody has to agree what happens when a hold runs out and the next family has a cat.
 
 A [feature file](https://cucumber.io/docs/gherkin/reference/) is where you write that down. People can read it and tell you whether it's right, and a test can run it and tell you whether the code does it. Here's Biscuit's Friday night as a scenario.
 
