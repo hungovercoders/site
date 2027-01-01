@@ -17,7 +17,7 @@ Full stack should mean you can design an API contract, an event contract and a d
 
 We may not have defined it wrong. The question I'm really asking is which foundation skills we should want now. People are likely to make their own completely personal experiences, with UX tailored to one person, and the behaviour and outcomes behind them are the key thing to solve once.
 
-That puts the skill at the integration points. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/) as well as HTTP. This post is the argument for it, with one beer as the example.
+That puts the skill at the integration points. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/) as well as HTTP. This post is the argument for it, with one dog as the example.
 
 Read on fellow hungovercoder.
 
@@ -31,51 +31,300 @@ That describes a real job, and plenty of people are good at it. It also describe
 
 On the right, a UI is one of the API's callers, and there can be as many of them as you like. The database has gone from the picture because nobody outside the service should be reading it.
 
-## One Beer and Three Contracts
+## One Dog and Three Contracts
 
-My [Lambda template](https://github.com/hungovercoders/template-aws-api) has a Beer Catalogue as its example, and it has all three. Each snippet here is cut down from a longer file.
+Take a rescue centre that holds a dog for one household at a time, and a dog called Biscuit that three households want. The centre, the households and Biscuit are made up, and there's no code behind them. The contracts are enough to see the skill.
 
-A beer gets added over HTTP. The [OpenAPI](https://www.openapis.org) contract says what a caller can ask for and what comes back.
+Start with the behaviour.
 
-```yaml
-post:
-  operationId: create_beer
-  summary: Add a beer to the catalogue
-  requestBody:
-    required: true
-    content:
-      application/json:
-        schema:
-          $ref: "#/components/schemas/NewBeer"
+```gherkin
+@operation:publish_hold_moved
+Scenario: A lapsed hold goes to the next household the dog can live with
+  Given "Biscuit" is on hold for the Morgans until Friday
+  And the Patels are first on the waiting list and have a cat
+  And the Joneses are second on the waiting list and have no pets
+  And "Biscuit" has since been found unsafe with cats
+  When Friday ends and the Morgans have not visited
+  Then "Biscuit" is on hold for the Joneses for 7 days
+  And the Patels are passed over because of their cat
+  And one "hold moved" event is published, from the Morgans to the Joneses
 ```
 
-Somebody drinks it and rates it in a taproom's app. That rating turns up as a message, and the [AsyncAPI](https://www.asyncapi.com/docs) contract says what the message looks like and which way it travels.
+A hold has lapsed, a queue has moved, somebody has been skipped for a good reason and seven more days have started. Nobody pressed a button to make any of it happen, so there's no screen to put it behind. It still has to reach three different readers.
+
+The Joneses want to know where they stand, right now. The [OpenAPI](https://www.openapis.org) contract gives their request one answer with two shapes. They have the dog until a date, or they have a place in the queue.
 
 ```yaml
-receive_beer_rating:
-  action: receive
-  summary: Record a rating that was submitted elsewhere
-  channel:
-    $ref: "#/channels/beer_ratings"
+Hold:
+  type: object
+  required: [status]
+  properties:
+    status:
+      type: string
+      enum: [held, waiting]
+    held_until:
+      type: string
+      format: date
+      description: The last day to visit. Only when status is held.
+    place:
+      type: integer
+      minimum: 1
+      description: Place in the queue. Only when status is waiting.
+```
+
+On Friday night nobody is asking, so the service has to speak first. The [AsyncAPI](https://www.asyncapi.com/docs) contract describes the event it publishes. One subscriber emails the Joneses, another books a home visit and a third changes the card on the kennel door. These are three of its fields.
+
+```yaml
+event_id:
+  type: string
+  description: The same on every delivery, so a repeat can be ignored.
+hold_number:
+  type: integer
+  description: Goes up by one each time the dog is held. Ignore a lower one.
+passed_over:
+  type: array
+  description: Households skipped on the way, and why.
+```
+
+Months later somebody asks how long dogs wait for a home and how often a cat gets in the way. The data contract, written in the [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/home), keeps a row for every hold and says what may be known about the people in it.
+
+```yaml
+- name: household_id
+  logicalType: string
+  required: true
+  classification: restricted
+  description: An id and never a name. Blanked when a household asks to be forgotten.
+- name: outcome
+  logicalType: string
+  required: true
+  classification: public
+  description: One of adopted, lapsed or cancelled
+```
+
+Each snippet is cut from a longer file. Here are all four in full.
+
+<details>
+<summary>holds.feature</summary>
+
+```gherkin
+Feature: Holding a dog for a household
+
+  A rescue centre holds a dog for one household at a time. Everyone else who
+  wants that dog waits in the order they asked.
+
+  @operation:hold_dog
+  Scenario: The second household to ask joins the waiting list
+    Given "Biscuit" is on hold for the Morgans
+    When the Joneses ask to hold "Biscuit"
+    Then the Joneses are first on the waiting list for "Biscuit"
+    And "Biscuit" is still on hold for the Morgans
+
+  @operation:publish_hold_moved
+  Scenario: A lapsed hold goes to the next household the dog can live with
+    Given "Biscuit" is on hold for the Morgans until Friday
+    And the Patels are first on the waiting list and have a cat
+    And the Joneses are second on the waiting list and have no pets
+    And "Biscuit" has since been found unsafe with cats
+    When Friday ends and the Morgans have not visited
+    Then "Biscuit" is on hold for the Joneses for 7 days
+    And the Patels are passed over because of their cat
+    And one "hold moved" event is published, from the Morgans to the Joneses
+```
+
+</details>
+
+<details>
+<summary>openapi.yaml</summary>
+
+```yaml
+openapi: 3.1.0
+info:
+  title: Dog holds
+  version: 1.0.0
+  description: Hold a rescue dog for a household, or join its waiting list.
+servers:
+  - url: https://api.example.com
+security:
+  - household: []
+tags:
+  - name: holds
+    description: Holding a dog for a household
+paths:
+  /dogs/{dog_id}/holds:
+    post:
+      operationId: hold_dog
+      summary: Hold a dog, or join its waiting list
+      description: Asking twice for the same household changes nothing.
+      tags: [holds]
+      parameters:
+        - name: dog_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HoldRequest"
+      responses:
+        "200":
+          description: The household has the hold, or a place in the queue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hold"
+        "404":
+          description: There is no such dog
+        "409":
+          description: The dog cannot live with this household
+components:
+  securitySchemes:
+    household:
+      type: http
+      scheme: bearer
+  schemas:
+    HoldRequest:
+      type: object
+      required: [household_id]
+      properties:
+        household_id:
+          type: string
+    Hold:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [held, waiting]
+        held_until:
+          type: string
+          format: date
+          description: The last day to visit. Only when status is held.
+        place:
+          type: integer
+          minimum: 1
+          description: Place in the queue. Only when status is waiting.
+```
+
+</details>
+
+<details>
+<summary>asyncapi.yaml</summary>
+
+```yaml
+asyncapi: 3.0.0
+info:
+  title: Dog holds
+  version: 1.0.0
+  description: What happens to the hold on a rescue dog.
+channels:
+  holds:
+    address: dogs.holds
+    messages:
+      hold_moved:
+        $ref: "#/components/messages/hold_moved"
+operations:
+  publish_hold_moved:
+    action: send
+    summary: A hold lapsed and the dog went to the next household
+    channel:
+      $ref: "#/channels/holds"
+    messages:
+      - $ref: "#/channels/holds/messages/hold_moved"
+components:
   messages:
-    - $ref: "#/channels/beer_ratings/messages/beer_rating_submitted"
+    hold_moved:
+      contentType: application/json
+      payload:
+        type: object
+        required: [event_id, dog_id, hold_number, from_household, to_household, held_until]
+        properties:
+          event_id:
+            type: string
+            description: The same on every delivery, so a repeat can be ignored.
+          dog_id:
+            type: string
+          hold_number:
+            type: integer
+            description: Goes up by one each time the dog is held. Ignore a lower one.
+          from_household:
+            type: string
+          to_household:
+            type: string
+          held_until:
+            type: string
+            format: date
+          passed_over:
+            type: array
+            description: Households skipped on the way, and why.
+            items:
+              type: object
+              required: [household_id, reason]
+              properties:
+                household_id:
+                  type: string
+                reason:
+                  type: string
+                  enum: [cats, dogs, children]
 ```
 
-The service publishes its own event when the beer has been rated, and that event is kept in S3. The data contract, written in the [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/home), says who owns the data, how long it lasts and how fresh it is.
+</details>
+
+<details>
+<summary>datacontract.yaml</summary>
 
 ```yaml
+apiVersion: v3.0.2
+kind: DataContract
+id: dog-holds
+name: Dog holds
+version: 1.0.0
+status: active
+description:
+  purpose: Show how long dogs wait for a home, and what gets in the way.
 team:
-  name: catalogue
+  - username: rehoming
+    role: owner
 slaProperties:
   - property: retention
     value: 2
     unit: y
   - property: latency
-    value: 15
-    unit: m
+    value: 1
+    unit: d
+schema:
+  - name: dog_holds
+    logicalType: object
+    description: One row for every hold a dog has had
+    properties:
+      - name: dog_id
+        logicalType: string
+        required: true
+        classification: public
+      - name: hold_number
+        logicalType: integer
+        required: true
+        classification: public
+      - name: household_id
+        logicalType: string
+        required: true
+        classification: restricted
+        description: An id and never a name. Blanked when a household asks to be forgotten.
+      - name: outcome
+        logicalType: string
+        required: true
+        classification: public
+        description: One of adopted, lapsed or cancelled
+      - name: passed_over_for_cats
+        logicalType: integer
+        required: true
+        classification: public
+        description: Households skipped because the dog cannot live with cats
 ```
 
-The same beer is described three times because three different people need it. The caller wants an answer now, the other service needs to hear that something happened, and the analyst will ask about it months later.
+</details>
 
 ## Where It Gets Hard
 
@@ -83,31 +332,23 @@ You can rewrite the code behind an API on a Tuesday and nobody needs to know, as
 
 Each contract goes wrong in its own way.
 
-- **An API** usually breaks while somebody is watching. The caller gets an error and comes to find you.
-- **An event** breaks later and somewhere else. The publisher may not know who is subscribed, so it can't know who it has hurt.
-- **Data** can break without an error at all. A field changes its meaning, the report still runs and the number on it is wrong.
+- **An API** usually breaks while somebody is watching. Rename `held_until` and the caller gets an error and comes to find you.
+- **An event** breaks later and somewhere else. Drop `event_id` and the Joneses get the same email twice, from a service you may not know is subscribed.
+- **Data** can break without an error at all. Start counting a cancelled hold as lapsed and the report still runs, with the wrong number on it.
 
-The questions are hard too. What happens when the same message arrives twice? Does the order matter? Who is allowed to see this field, and when does it get deleted? A framework won't answer those for you, and a UI won't show you that nobody asked.
+The questions behind those fields are the hard part. What happens when Friday's event arrives after Saturday's? Do the Patels get told why they were skipped, and is the kennel allowed to see it? What is left in the data when the Morgans ask to be forgotten? A framework won't answer those for you, and a UI won't show you that nobody asked.
 
-My own template has an example. After the agent had built the events, I asked which EventBridge it had used and [whether they were really CloudEvents if they sat in an envelope](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). The answer was "partly". If I did it again I'd explore the other options before committing to EventBridge blindly.
+My [Lambda template](https://github.com/hungovercoders/template-aws-api) has all three contracts on a working service, and the events raised a question of their own. After the agent had built the events, I asked which EventBridge it had used and [whether they were really CloudEvents if they sat in an envelope](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). The answer was "partly". If I did it again I'd explore the other options before committing to EventBridge blindly.
 
 ## A Screen Each
 
-Picture the beer catalogue with a different UI for everyone who uses it. One person wants a big button for the last thing they drank, another wants a spreadsheet, and somebody else only ever talks to an agent. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
+Picture the rescue centre with a different UI for everyone who uses it. One person wants nothing but photos of ears, a volunteer wants a list for the morning walk, and somebody else asks an agent whether there's a dog that can live with their cat. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
 
-It matters a lot if they disagree about what a rating is. This is from the template's feature files.
+It matters a lot if they disagree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
 
-```gherkin
-@operation:receive_beer_rating
-Scenario: A rating delivered twice counts once
-  When the taproom sends the same rating of 5 for "Morning After" twice
-  And the taproom sends a rating of 3 for "Morning After"
-  Then "Morning After" comes to have 2 ratings averaging 4
-```
+That scenario is behaviour with an outcome, and it has to be true behind every one of those screens. Solve it once behind a contract and the next hundred UIs get it for free. Leave it in the UI and each one has to solve it again.
 
-That's behaviour with an outcome, and it has to be true behind every one of those screens. Solve it once behind a contract and the next hundred UIs get it for free. Leave it in the UI and each one has to solve it again.
-
-Claude Code wrote the code inside that service too. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
+Claude Code wrote the code inside my template too. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
 
 ## Somebody Did Say This Before
 
@@ -115,13 +356,13 @@ Around 2002, by [Steve Yegge's account](https://courses.cs.washington.edu/course
 
 Data and functionality, over a request or a published message. That's close to all three contracts, and the UI doesn't get a mention.
 
-## Three Files for One Beer
+## Three Files for One Event
 
-Take one thing that happens in a business, a beer being rated say. A full stack developer should be able to write the contract for the API that records it, the event it causes and the data it leaves behind. They should also be able to say what breaks, and for whom, when a field changes.
+Take one thing that happens in a business, a dog changing hands say. A full stack developer should be able to write the contract for the API that records it, the event it causes and the data it leaves behind. They should also be able to say what breaks, and for whom, when a field changes.
 
 It's a bigger ask than a form and an endpoint, and it's what we should all expect from our software.
 
-If you want to try it, the contracts for the beer are in [template-aws-api](https://github.com/hungovercoders/template-aws-api), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
+To see a service built from its contracts and tested by them, look at [template-aws-api](https://github.com/hungovercoders/template-aws-api), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
 
 ## Sources and Further Reading
 
