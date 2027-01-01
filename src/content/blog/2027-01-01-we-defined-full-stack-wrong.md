@@ -2,7 +2,7 @@
 title: We Defined Full Stack Wrong
 date: 2027-01-01
 author: dataGriff
-description: Everyone may soon have their own personal UI, so the full stack skills worth having are the API, event and data contracts behind them
+description: Everyone may soon have their own personal UI, so the skills to ask for are the API, event and data contracts behind it
 tags:
   - Full Stack
   - OpenAPI
@@ -13,13 +13,11 @@ image:
   path: /assets/2027-01-01-we-defined-full-stack-wrong/link.png
 ---
 
-Full stack should mean you can design an API contract, an event contract and a data contract. That title is knowingly click bait, with a hint of truth in it.
+I was halfway up Garth Mountain in the snow this morning, properly cold, listening to [Boris Cherny on Lex Fridman](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript), and I got to wondering why we still ask "are you full stack?" We know what it means, the UI through to the API. But soon everyone could have their own personal UI, made just for them, so that question isn't searching for the foundation skills we should want now.
 
-I've climbed Garth Mountain in the snow today, listening to [Boris Cherny on Lex Fridman](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript), and it was properly cold.
+The behaviour and outcomes behind all those screens are the thing to solve once. The skill is in the integration points: the API, event and data contracts. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/), and this post is the argument for it.
 
-We may not have defined it wrong. The question I'm really asking is which foundation skills we should want now. People are likely to make their own completely personal experiences, with UX tailored to one person, and the behaviour and outcomes behind them are the key thing to solve once.
-
-That puts the skill at the integration points. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/) as well as HTTP. This post is the argument for it, with one dog as the example.
+So yes, the title is knowingly click bait, with a hint of truth in it. Maybe we didn't define it wrong. We're just asking the wrong question.
 
 Read on fellow hungovercoder.
 
@@ -27,9 +25,9 @@ Read on fellow hungovercoder.
 
 Look up full stack and you get the same answer most places. [roadmap.sh](https://roadmap.sh/full-stack) says a full stack developer is "someone who can work on both the front-end and the back-end of an application". [MongoDB](https://www.mongodb.com/resources/basics/full-stack-development) says it covers "both the front-end and back-end development".
 
-That describes a real job, and plenty of people are good at it. It also describes one application from top to bottom, as if it lived on its own. Most software doesn't. Another team's service wants to know when something changed, and an analyst wants last year's numbers. Neither of them will ever open your UI.
+That's a real job, and plenty of people are good at it. Ask for it, though, and you're asking about one application from top to bottom, as if it lived on its own. Most software doesn't. Another team's service wants to know when something changed, and an analyst wants last year's numbers. Neither of them will ever open your UI.
 
-![Two panels. The left panel, full stack as we defined it, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, full stack as the contracts, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The API contract box says every UI is one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
+![Two panels. The left panel, what we ask for, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, what we should ask for, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The API contract box says every UI is one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
 
 On the right, a UI is one of the API's callers, and there can be as many of them as you like. The database has gone from the picture because nobody outside the service should be reading it.
 
@@ -352,7 +350,7 @@ Each contract goes wrong in its own way.
 
 The questions behind those fields are the hard part. What happens when Friday's event arrives after Saturday's? Do the Patels get told why they were skipped, and is the kennel allowed to see it? What is left in the data when the Morgans ask to be forgotten? A framework won't answer those for you, and a UI won't show you that nobody asked.
 
-My [Lambda template](https://github.com/hungovercoders/template-aws-api) has all three contracts on an example service that runs locally. Once the events were in, I asked which EventBridge it had used and [whether they were really CloudEvents if they sat in an envelope](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). The answer was "partly". If I did it again I'd explore the other options before committing to EventBridge blindly.
+I ran into one of those questions in my own [Lambda template](https://github.com/hungovercoders/template-aws-api), which has all three contracts on an example service that runs locally. The events were meant to be CloudEvents, but EventBridge wraps each one in an envelope of its own, so what a subscriber receives is [only partly a CloudEvent](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). If I did it again I'd explore the other options before committing to EventBridge blindly.
 
 ## A Screen Each
 
@@ -362,21 +360,21 @@ It matters a lot if they disagree about who has Biscuit. A screen that works out
 
 The cat rule has to hold behind every one of those screens. Put it behind the contract and it is written once. Put it in the UI and everybody who makes their own has to write it again, and get it right.
 
-Claude Code wrote the code inside my template too. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
+An agent can write the code behind the contract as well, and in my template Claude Code did. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
 
 ## Somebody Did Say This Before
 
-Around 2002, by [Steve Yegge's account](https://courses.cs.washington.edu/courses/cse452/22wi/papers/yegge-platform-rant.html), Jeff Bezos told every team at Amazon to expose its data and functionality through service interfaces. No team could read another's data store directly. Yegge remembers the technology being left open, with "HTTP, Corba, Pubsub, custom protocols" all allowed.
+Putting the contracts first isn't a new idea. Around 2002, by [Steve Yegge's account](https://courses.cs.washington.edu/courses/cse452/22wi/papers/yegge-platform-rant.html), Jeff Bezos told every team at Amazon to expose its data and functionality through service interfaces. No team could read another's data store directly. Yegge remembers the technology being left open, with "HTTP, Corba, Pubsub, custom protocols" all allowed.
 
 That covers data as well as functionality, and published messages as well as requests, so it's close to all three contracts. The UI doesn't get a mention.
 
-## Three Files for One Event
+## A Better Question
 
-Take one thing that happens in a business, a dog changing hands say. A full stack developer should be able to write the contract for the API that records it, the event it causes and the data it leaves behind. They should also be able to say what breaks, and for whom, when a field changes.
+Take one thing that happens in a business, such as a dog changing hands. Could you write the contract for the API that records it, the event it causes and the data it leaves behind? Could you say what breaks, and for whom, when a field changes?
 
-It's a bigger ask than a form and an endpoint, and it's what we should all expect from our software.
+Ask those instead of "are you full stack?" They cover more than a form and an endpoint, and the answers still count when everyone has a UI of their own.
 
-Do that for every service and you have the specification of an entire business. It can go online like a crochet pattern, ready to hand to agents to build. That's the idea behind [sysspec](https://sysspec.dev), which will get a post of its own.
+Write those contracts and the behaviour behind them for every service, and you have the specification of an entire business. It can go online like a crochet pattern, ready to hand to agents to build. That's the idea behind [sysspec](https://sysspec.dev), which will get a post of its own.
 
 To see a service built from its contracts and tested by them, look at [template-aws-api](https://github.com/hungovercoders/template-aws-api), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
 
