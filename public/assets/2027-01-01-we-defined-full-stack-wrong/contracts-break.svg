@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 298" role="img" aria-labelledby="cbT cbD">
+<title id="cbT">How a small change breaks each contract, and who notices</title>
+<desc id="cbD">A flow from left to right. A blue box, your service, makes one small change. Three arrows lead from it to three orange boxes, and each of those leads to a box saying who notices. API contract: rename held_until, and it is noticed straight away, because the caller gets an error and comes to find you. Event contract: drop event_id, and it is noticed later, when the Joneses get the same email twice. Data contract: count a cancelled hold as lapsed, and it may never be noticed, because the report still runs with the wrong number on it.</desc>
+<defs><style>
+.h { font-family: 'Lora', Georgia, Cambria, serif; font-size: 15px; font-weight: 700; fill: rgb(34, 41, 57); }
+.b { font-family: 'Atkinson', system-ui, sans-serif; font-size: 12.5px; fill: rgb(34, 41, 57); }
+.m { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; fill: rgb(96, 115, 159); }
+.pill { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; fill: #fff; }
+.f { stroke: rgb(96, 115, 159); fill: none; stroke-width: 1.8; }
+.spec { fill: #fee5d9; stroke: #e16e3c; stroke-width: 1.5; } .specH { fill: #e16e3c; }
+.svc { fill: #fff; stroke: #2337ff; stroke-width: 1.5; } .svcH { fill: #2337ff; }
+.old { fill: #fff; stroke: rgb(96, 115, 159); stroke-width: 1.5; } .oldH { fill: rgb(96, 115, 159); }
+.bg { fill: #f8f9fb; } .panel { fill: #fff; stroke: rgb(229, 233, 240); } .tip { fill: rgb(96, 115, 159); }
+.ok { fill: #d8f1e1; stroke: #1ea672; stroke-width: 1.5; } .okH { fill: #1ea672; }
+.late { fill: #fff; stroke: #f0b04a; stroke-width: 1.5; } .lateH { fill: #f0b04a; }
+.bad { fill: #fff; stroke: #b54343; stroke-width: 1.5; } .badH { fill: #b54343; }
+.pillD { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; fill: rgb(34, 41, 57); }
+</style><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" class="tip"/></marker></defs>
+<rect width="720" height="298" class="bg"/>
+<rect x="20" y="120" width="140" height="58" rx="6" class="svc"/>
+<rect x="20" y="120" width="140" height="22" rx="6" class="svcH"/>
+<text x="90.0" y="135" text-anchor="middle" class="pill">YOUR SERVICE</text>
+<text x="32" y="162" class="b">One small change</text>
+<rect x="228" y="20" width="188" height="74" rx="6" class="spec"/>
+<rect x="228" y="20" width="188" height="22" rx="6" class="specH"/>
+<text x="322.0" y="35" text-anchor="middle" class="pill">API CONTRACT</text>
+<text x="240" y="62" class="b">Rename held_until</text>
+<rect x="484" y="20" width="216" height="74" rx="6" class="ok"/>
+<rect x="484" y="20" width="216" height="22" rx="6" class="okH"/>
+<text x="592.0" y="35" text-anchor="middle" class="pill">NOTICED STRAIGHT AWAY</text>
+<text x="496" y="62" class="b">The caller gets an error</text>
+<text x="496" y="80" class="b">and comes to find you</text>
+<path d="M416,57 L481,57" class="f" marker-end="url(#ar)"/>
+<rect x="228" y="112" width="188" height="74" rx="6" class="spec"/>
+<rect x="228" y="112" width="188" height="22" rx="6" class="specH"/>
+<text x="322.0" y="127" text-anchor="middle" class="pill">EVENT CONTRACT</text>
+<text x="240" y="154" class="b">Drop event_id</text>
+<rect x="484" y="112" width="216" height="74" rx="6" class="late"/>
+<rect x="484" y="112" width="216" height="22" rx="6" class="lateH"/>
+<text x="592.0" y="127" text-anchor="middle" class="pillD">NOTICED LATER</text>
+<text x="496" y="154" class="b">The Joneses get the</text>
+<text x="496" y="172" class="b">same email twice</text>
+<path d="M416,149 L481,149" class="f" marker-end="url(#ar)"/>
+<rect x="228" y="204" width="188" height="74" rx="6" class="spec"/>
+<rect x="228" y="204" width="188" height="22" rx="6" class="specH"/>
+<text x="322.0" y="219" text-anchor="middle" class="pill">DATA CONTRACT</text>
+<text x="240" y="246" class="b">Count a cancelled</text>
+<text x="240" y="264" class="b">hold as lapsed</text>
+<rect x="484" y="204" width="216" height="74" rx="6" class="bad"/>
+<rect x="484" y="204" width="216" height="22" rx="6" class="badH"/>
+<text x="592.0" y="219" text-anchor="middle" class="pill">MAYBE NEVER NOTICED</text>
+<text x="496" y="246" class="b">The report still runs, with</text>
+<text x="496" y="264" class="b">the wrong number on it</text>
+<path d="M416,241 L481,241" class="f" marker-end="url(#ar)"/>
+<path d="M160,138 C196,132 188,57 225,57" class="f" marker-end="url(#ar)"/>
+<path d="M160,149 L225,149" class="f" marker-end="url(#ar)"/>
+<path d="M160,160 C196,166 188,241 225,241" class="f" marker-end="url(#ar)"/>
+
+</svg>

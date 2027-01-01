@@ -348,6 +348,8 @@ Each contract goes wrong in its own way.
 - **An event** breaks later and somewhere else. Drop `event_id` and the Joneses get the same email twice, from a service you may not know is subscribed.
 - **Data** can break without an error at all. Start counting a cancelled hold as lapsed and the report still runs, with the wrong number on it.
 
+![A flow from left to right. A blue box, your service, makes one small change. Three arrows lead from it to three orange boxes, and each of those leads to a box saying who notices. API contract: rename held_until, and it is noticed straight away, because the caller gets an error and comes to find you. Event contract: drop event_id, and it is noticed later, when the Joneses get the same email twice. Data contract: count a cancelled hold as lapsed, and it may never be noticed, because the report still runs with the wrong number on it.](/assets/2027-01-01-we-defined-full-stack-wrong/contracts-break.svg)
+
 The questions behind those fields are the hard part. What happens when Friday's event arrives after Saturday's? Do the Patels get told why they were skipped, and is the kennel allowed to see it? What is left in the data when the Morgans ask to be forgotten? A framework won't answer those for you, and a UI won't show you that nobody asked.
 
 I ran into one of those questions in my own [Lambda template](https://github.com/hungovercoders/template-aws-api), which has all three contracts on an example service that runs locally. The events were meant to be CloudEvents, but EventBridge wraps each one in an envelope of its own, so what a subscriber receives is [only partly a CloudEvent](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). If I did it again I'd explore the other options before committing to EventBridge blindly.
@@ -355,6 +357,8 @@ I ran into one of those questions in my own [Lambda template](https://github.com
 ## A Screen Each
 
 Picture the rescue centre with a different UI for everyone who uses it. A volunteer wants a list for the morning walk, somebody else asks an agent whether there's a dog that can live with their cat, and one person wants nothing but photos of the dogs' noses. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
+
+![Three very different screens on the left, each with an arrow to one orange box in the middle. The first is a morning walk list with Biscuit, Crumpet and Pickle to tick off. The second is a chat with an agent: asked for a dog for a home with a cat, it answers, not Biscuit. The third is called noses only and shows nothing but four dogs' noses. The orange box is the API contract, the only way in for every screen. An arrow leads from it to a blue box on the right, your service, which holds the cat rule, written once.](/assets/2027-01-01-we-defined-full-stack-wrong/screen-each.svg)
 
 It matters a lot if they disagree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
 
