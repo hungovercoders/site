@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="seT seD">
 <title id="seT">Three different screens behind one contract</title>
-<desc id="seD">Three very different screens on the left, each with an arrow to one orange box in the middle. The first is a morning walk list with Biscuit, Crumpet and Pickle to tick off. The second is a chat with an agent: asked for a dog for a home with a cat, it answers, not Biscuit. The third is called noses only and shows nothing but four dogs' noses. The orange box is the API contract, the only way in for every screen. An arrow leads from it to a blue box on the right, your service, which holds the cat rule, written once.</desc>
+<desc id="seD">Three very different screens on the left, each with an arrow to one orange box in the middle. The first is a morning walk list with Biscuit, Crumpet and Pickle to tick off. The second is a chat with an agent: asked for a dog for a home with a cat, it answers, not Biscuit. Its arrow is labelled MCP. The third is called noses only and shows nothing but four dogs' noses. The orange box is the API contract, the only way in for every screen. An arrow leads from it to a blue box on the right, your service, which holds the cat rule, written once.</desc>
 <defs><style>
 .h { font-family: 'Lora', Georgia, Cambria, serif; font-size: 15px; font-weight: 700; fill: rgb(34, 41, 57); }
 .b { font-family: 'Atkinson', system-ui, sans-serif; font-size: 12.5px; fill: rgb(34, 41, 57); }
@@ -47,6 +47,7 @@
 <text x="626.0" y="157" text-anchor="middle" class="pill">YOUR SERVICE</text>
 <text x="564" y="184" class="b">The cat rule,</text>
 <text x="564" y="202" class="b">written once</text>
+<text x="288" y="173" text-anchor="middle" class="m">MCP</text>
 <path d="M260,68 C306,74 288,164 327,168" class="f" marker-end="url(#ar)"/>
 <path d="M260,180 L327,180" class="f" marker-end="url(#ar)"/>
 <path d="M260,292 C306,286 288,196 327,192" class="f" marker-end="url(#ar)"/>

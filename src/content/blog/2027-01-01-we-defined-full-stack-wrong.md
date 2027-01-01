@@ -358,11 +358,13 @@ I ran into one of those questions in my own [Lambda template](https://github.com
 
 Picture the rescue centre with a different UI for everyone who uses it. A volunteer wants a list for the morning walk, somebody else asks an agent whether there's a dog that can live with their cat, and one person wants nothing but photos of the dogs' noses. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
 
-![Three very different screens on the left, each with an arrow to one orange box in the middle. The first is a morning walk list with Biscuit, Crumpet and Pickle to tick off. The second is a chat with an agent: asked for a dog for a home with a cat, it answers, not Biscuit. The third is called noses only and shows nothing but four dogs' noses. The orange box is the API contract, the only way in for every screen. An arrow leads from it to a blue box on the right, your service, which holds the cat rule, written once.](/assets/2027-01-01-we-defined-full-stack-wrong/screen-each.svg)
+![Three very different screens on the left, each with an arrow to one orange box in the middle. The first is a morning walk list with Biscuit, Crumpet and Pickle to tick off. The second is a chat with an agent: asked for a dog for a home with a cat, it answers, not Biscuit. Its arrow is labelled MCP. The third is called noses only and shows nothing but four dogs' noses. The orange box is the API contract, the only way in for every screen. An arrow leads from it to a blue box on the right, your service, which holds the cat rule, written once.](/assets/2027-01-01-we-defined-full-stack-wrong/screen-each.svg)
 
 It matters a lot if they disagree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
 
 The cat rule has to hold behind every one of those screens. Put it behind the contract and it is written once. Put it in the UI and everybody who makes their own has to write it again, and get it right.
+
+Some people won't have a screen at all. They'll ask an agent, and the agent will reach the rescue centre through an [MCP](https://modelcontextprotocol.io) server. That server is often a thin layer over the same API, so the cat rule still holds and nobody has to write it again.
 
 An agent can write the code behind the contract as well, and in my template Claude Code did. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
 
