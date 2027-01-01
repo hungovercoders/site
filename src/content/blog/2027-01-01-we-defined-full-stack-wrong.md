@@ -354,7 +354,7 @@ I ran into one of those questions in my own [Lambda template](https://github.com
 
 ## A Screen Each
 
-Picture the rescue centre with a different UI for everyone who uses it. One person wants nothing but photos of ears, a volunteer wants a list for the morning walk, and somebody else asks an agent whether there's a dog that can live with their cat. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
+Picture the rescue centre with a different UI for everyone who uses it. A volunteer wants a list for the morning walk, somebody else asks an agent whether there's a dog that can live with their cat, and one person wants nothing but photos of the dogs' ears. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
 
 It matters a lot if they disagree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
 
