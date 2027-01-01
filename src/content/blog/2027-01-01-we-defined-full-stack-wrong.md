@@ -13,13 +13,13 @@ image:
   path: /assets/2027-01-01-we-defined-full-stack-wrong/link.png
 ---
 
-Full stack should mean you can design an API contract, an event contract and a data contract. That title is knowingly click bait, with a hint of truth in it.
+I think full stack should mean the API, event and data contracts, and not the UI through to the API. The title is knowingly click bait, but there's a hint of truth in it.
 
-I've climbed Garth Mountain in the snow today, listening to [Boris Cherny on Lex Fridman](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript), and it was properly cold.
+I've been up Garth Mountain in the snow today, listening to [Boris Cherny on Lex Fridman](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript), and it was properly cold.
 
-We may not have defined it wrong. The question I'm really asking is which foundation skills we should want now. People are likely to make their own completely personal experiences, with UX tailored to one person, and the behaviour and outcomes behind them are the key thing to solve once.
+Maybe we didn't define it wrong. The better question is which foundation skills we should want now, when people are likely to have completely personal UIs made just for them. Those can all look different. The behaviour behind them, and the outcome you get, is the bit to solve once.
 
-That puts the skill at the integration points. I said in November that [a true full stack API includes events and data contracts](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/) as well as HTTP. This post is the argument for it, with one dog as the example.
+That happens where systems meet, in the contracts between them. This post follows one rescue dog through all three.
 
 Read on fellow hungovercoder.
 
