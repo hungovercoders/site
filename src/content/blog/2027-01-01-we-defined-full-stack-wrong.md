@@ -33,9 +33,17 @@ On the right, a UI is one of the API's callers, and there can be as many of them
 
 ## One Dog and Three Contracts
 
-Take a rescue centre that holds a dog for one household at a time, and a dog called Biscuit that three households want. The centre, the households and Biscuit are made up, and there's no code behind them, only the feature file and the contracts.
+Biscuit is a dog in a rescue centre, and three families want to take Biscuit home. They're all made up, and there's no code behind any of this, only the files below.
 
-Start with the behaviour.
+The centre holds a dog for one family at a time. Everyone else waits in a queue.
+
+- **The Morgans** have Biscuit on hold until Friday.
+- **The Patels** are first in the queue, and they have a cat.
+- **The Joneses** are second in the queue, and they have no pets.
+
+During the week the centre finds out that Biscuit isn't safe with cats. Then Friday ends and the Morgans haven't visited, so they lose their hold. The Patels are next, but they have the cat. Biscuit is held for the Joneses instead.
+
+That's the behaviour, and it's the part to solve once. Here it is again as a scenario in a feature file, which people can read and a test can run.
 
 ```gherkin
 @operation:publish_hold_moved
@@ -50,11 +58,15 @@ Scenario: A lapsed hold goes to the next household the dog can live with
   And one "hold moved" event is published, from the Morgans to the Joneses
 ```
 
+Now other people need to know what happened on Friday night. Some of them want to ask, some need to be told, and some will look back on it months later. Each of those gets a contract.
+
 ![A flow from left to right in three columns. First, a grey box, before Friday ends: the Morgans have the hold, the Patels are first in the queue with a cat, the Joneses are second with no pets. An arrow labelled no visit leads to a blue box, after Friday ends: the Joneses have the hold for 7 days, the Patels are skipped because of their cat, the Morgans have lapsed. Three arrows lead from it to three orange boxes. API contract: the Joneses ask and the status is held. Event contract: hold_moved, from the Morgans to the Joneses. Data contract: a row for the Morgans with the outcome lapsed.](/assets/2027-01-01-we-defined-full-stack-wrong/hold-moves.svg)
 
-Nobody pressed a button to make any of that happen, so no screen owns it. Three different readers still need to hear about it.
+### The Joneses Ask About Biscuit
 
-The Joneses want to know where they stand, right now. The [OpenAPI](https://www.openapis.org) contract gives their request one answer with two shapes. They have the dog until a date, or they have a place in the queue.
+On Saturday morning the Joneses open the app and ask for Biscuit again. They want an answer there and then, and that's what an API is for.
+
+There are two answers they could get. Either Biscuit is held for them until a date, or they're still waiting and this is their place in the queue. The API contract writes those answers down, in a format called [OpenAPI](https://www.openapis.org).
 
 ```yaml
 Hold:
@@ -74,7 +86,11 @@ Hold:
       description: Place in the queue. Only when status is waiting.
 ```
 
-On Friday night nobody is asking, so the service has to speak first. The [AsyncAPI](https://www.asyncapi.com/docs) contract describes the event it publishes. One subscriber emails the Joneses, another books a home visit and a third changes the card on the kennel door. These are three of its fields.
+### The Centre Spreads the News
+
+Some systems need to know without asking. One emails the Joneses, one books a home visit and one changes the card on the kennel door. The service sends out a single message saying that the hold has moved, and all three pick it up. That message is an event.
+
+The event contract says what's in the message, in a format called [AsyncAPI](https://www.asyncapi.com/docs). Here are three of its fields. The first stops the Joneses getting the same email twice, the second stops an old message replacing a newer one, and the third says why the Patels were skipped.
 
 ```yaml
 event_id:
@@ -88,7 +104,11 @@ passed_over:
   description: Households skipped on the way, and why.
 ```
 
-Months later somebody asks how long dogs wait for a home and how often a cat gets in the way. The data contract, written in the [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/home), keeps a row for every hold that has ended, with the days it started and ended, and says what may be known about the people in it.
+### Somebody Looks Back in the Summer
+
+Months later the centre wants to know how long dogs wait for a home, and how often a cat gets in the way. One answer about Biscuit won't help with that. They need a list of every hold that has ended, with the day it started and the day it finished.
+
+The data contract says what's in that list, in a format called the [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/home). It also protects the families, who appear as an id and never a name.
 
 ```yaml
 - name: household_id
@@ -103,7 +123,7 @@ Months later somebody asks how long dogs wait for a home and how often a cat get
   description: One of adopted, lapsed or cancelled
 ```
 
-Each snippet is cut from a longer file. Here are all four in full.
+Those are all cut from longer files. Open any of these to see the whole thing.
 
 <details>
 <summary>holds.feature</summary>
@@ -342,31 +362,31 @@ schema:
 
 You can rewrite the code behind an API on a Tuesday and nobody needs to know, as long as the contract holds. Change the contract and you have changed other people's software.
 
-Each contract goes wrong in its own way.
+Here's how each one breaks.
 
 - **An API** usually breaks while somebody is watching. Rename `held_until` and the caller gets an error and comes to find you.
-- **An event** breaks later and somewhere else. Drop `event_id` and the Joneses get the same email twice, from a service you may not know is subscribed.
+- **An event** breaks later and somewhere else. Drop `event_id` and the Joneses get the same email twice, from a system you may not know is listening.
 - **Data** can break without an error at all. Start counting a cancelled hold as lapsed and the report still runs, with the wrong number on it.
 
 ![A flow from left to right. A blue box, your service, makes one small change. Three arrows lead from it to three orange boxes, and each of those leads to a box saying who notices. API contract: rename held_until, and it is noticed straight away, because the caller gets an error and comes to find you. Event contract: drop event_id, and it is noticed later, when the Joneses get the same email twice. Data contract: count a cancelled hold as lapsed, and it may never be noticed, because the report still runs with the wrong number on it.](/assets/2027-01-01-we-defined-full-stack-wrong/contracts-break.svg)
 
-The questions behind those fields are the hard part. What happens when Friday's event arrives after Saturday's? Do the Patels get told why they were skipped, and is the kennel allowed to see it? What is left in the data when the Morgans ask to be forgotten? A framework won't answer those for you, and a UI won't show you that nobody asked.
+The hard part is the decisions behind those fields. What happens if Friday's event turns up after Saturday's? Do the Patels get told why they were skipped? What do you keep when the Morgans ask to be forgotten? You have to go and ask people, because no framework knows the answers.
 
-I ran into one of those questions in my own [Lambda template](https://github.com/hungovercoders/template-aws-api), which has all three contracts on an example service that runs locally. The events were meant to be CloudEvents, but EventBridge wraps each one in an envelope of its own, so what a subscriber receives is [only partly a CloudEvent](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). If I did it again I'd explore the other options before committing to EventBridge blindly.
+I ran into one of those questions in my own [Lambda template](https://github.com/hungovercoders/template-aws-api), which has all three contracts on an example service that runs locally. The events were meant to follow CloudEvents, a standard shape for an event. EventBridge puts a wrapper of its own round each one, so what arrives is [only partly a CloudEvent](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). If I did it again I'd explore the other options before committing to EventBridge blindly.
 
 ## A Screen Each
 
-Picture the rescue centre with a different UI for everyone who uses it. A volunteer wants a list for the morning walk, somebody else asks an agent whether there's a dog that can live with their cat, and one person wants nothing but photos of the dogs' noses. An agent can build each of those for an audience of one, and it doesn't matter much if they look nothing like each other.
+Picture the rescue centre with a different UI for everyone who uses it. A volunteer wants a list for the morning walk, somebody else asks an agent whether there's a dog that can live with their cat, and one person wants nothing but photos of the dogs' noses. An agent can build each of those for just one person, and they can look nothing like each other.
 
 ![Three very different screens on the left, each with an arrow to one orange box in the middle. The first is a morning walk list with Biscuit, Crumpet and Pickle to tick off. The second is a chat with an agent: asked for a dog for a home with a cat, it answers, not Biscuit. Its arrow is labelled MCP. The third is called noses only and shows nothing but four dogs' noses. The orange box is the API contract, the only way in for every screen. An arrow leads from it to a blue box on the right, your service, which holds the cat rule, written once.](/assets/2027-01-01-we-defined-full-stack-wrong/screen-each.svg)
 
-It matters a lot if they disagree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
+They do all have to agree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
 
-The cat rule has to hold behind every one of those screens. Put it behind the contract and it is written once. Put it in the UI and everybody who makes their own has to write it again, and get it right.
+The cat rule belongs behind the contract, where it's written once. Put it in the UI and everybody who makes their own has to write it again, and get it right.
 
 Some people won't have a screen at all. They'll ask an agent, and the agent will reach the rescue centre through an [MCP](https://modelcontextprotocol.io) server. That server is often a thin layer over the same API, so the cat rule still holds and nobody has to write it again.
 
-An agent can write the code behind the contract as well, and in my template Claude Code did. What it needed from a person was the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can have another go at a function until the tests pass. Somebody still has to ask the team who consume your event what they need from it, and write the answer down.
+An agent can write the code behind the contract as well, and in my template Claude Code did. It worked from the feature files and the contracts, which told it what to build and then [tested what it had built](/blog/2026-11-22-testing-trophy-for-ai-agents-from-bdd-and-contract-specs/). It can keep trying until the tests pass. Somebody still has to ask the people who use your event what they need from it, and write the answer down.
 
 ## Somebody Did Say This Before
 
