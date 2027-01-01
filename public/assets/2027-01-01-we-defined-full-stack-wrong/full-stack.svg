@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" role="img" aria-labelledby="fsT fsD">
 <title id="fsT">What we ask for, and what we should ask for</title>
-<desc id="fsD">Two panels. The left panel, what we ask for, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, what we should ask for, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now, every UI included. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later.</desc>
+<desc id="fsD">Two panels. The left panel, what we ask for, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, what we should ask for, starts with a purple box, the feature file, holds.feature, which says what should happen. An arrow leads down from it to a blue box, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now, every UI included. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later.</desc>
 <defs><style>
 .h { font-family: 'Lora', Georgia, Cambria, serif; font-size: 15px; font-weight: 700; fill: rgb(34, 41, 57); }
 .b { font-family: 'Atkinson', system-ui, sans-serif; font-size: 12.5px; fill: rgb(34, 41, 57); }
@@ -8,6 +8,7 @@
 .pill { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; fill: #fff; }
 .f { stroke: rgb(96, 115, 159); fill: none; stroke-width: 1.8; }
 .spec { fill: #fee5d9; stroke: #e16e3c; stroke-width: 1.5; } .specH { fill: #e16e3c; }
+.feat { fill: #e9deff; stroke: #7350dc; stroke-width: 1.5; } .featH { fill: #7350dc; }
 .svc { fill: #fff; stroke: #2337ff; stroke-width: 1.5; } .svcH { fill: #2337ff; }
 .old { fill: #fff; stroke: rgb(96, 115, 159); stroke-width: 1.5; } .oldH { fill: rgb(96, 115, 159); }
 .bg { fill: #f8f9fb; } .panel { fill: #fff; stroke: rgb(229, 233, 240); } .tip { fill: rgb(96, 115, 159); }
@@ -31,6 +32,13 @@
 <text x="48" y="312" class="b">What the API reads</text>
 <path d="M120,148 L120,165" class="f" marker-end="url(#ar)"/>
 <path d="M120,250 L120,267" class="f" marker-end="url(#ar)"/>
+<rect x="252" y="66" width="134" height="82" rx="6" class="feat"/>
+<rect x="252" y="66" width="134" height="22" rx="6" class="featH"/>
+<text x="319" y="81" text-anchor="middle" class="pill">FEATURE FILE</text>
+<text x="264" y="108" class="b">What should</text>
+<text x="264" y="126" class="b">happen</text>
+<text x="374" y="140" text-anchor="end" class="m">holds.feature</text>
+<path d="M319,148 L319,165" class="f" marker-end="url(#ar)"/>
 <rect x="252" y="168" width="134" height="82" rx="6" class="svc"/>
 <rect x="252" y="168" width="134" height="22" rx="6" class="svcH"/>
 <text x="319.0" y="183" text-anchor="middle" class="pill">YOUR SERVICE</text>

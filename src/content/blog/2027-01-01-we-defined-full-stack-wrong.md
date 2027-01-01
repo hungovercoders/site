@@ -2,9 +2,10 @@
 title: We Defined Full Stack Wrong
 date: 2027-01-01
 author: dataGriff
-description: Everyone may soon have their own personal UI, so the skills to ask for are the API, event and data contracts behind it
+description: Everyone may soon have their own personal UI, so the skills to ask for are the feature files and the API, event and data contracts behind it
 tags:
   - Full Stack
+  - BDD
   - OpenAPI
   - AsyncAPI
   - Data Contracts
@@ -27,11 +28,15 @@ Look up full stack and you get the same answer most places. [roadmap.sh](https:/
 
 That's a real job, and plenty of people are good at it. Ask for it, though, and you're asking about one application from top to bottom, as if it lived on its own. Most software doesn't. Another team's service wants to know when something changed, and an analyst wants last year's numbers. Neither of them will ever open your UI.
 
-![Two panels. The left panel, what we ask for, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, what we should ask for, has a blue box on the left, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The API contract box says every UI is one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
+![Two panels. The left panel, what we ask for, is one column of three boxes joined top to bottom by arrows: UI, API, database. The right panel, what we should ask for, starts with a purple box, the feature file, holds.feature, which says what should happen. An arrow leads down from it to a blue box, your service, holding the business logic. Three arrows lead from it to three orange boxes in a column. The API contract, openapi.yaml, is for callers who want an answer now. The event contract, asyncapi.yaml, is for services that need to know what happened. The data contract, datacontract.yaml, is for analysts asking about it later. The API contract box says every UI is one of its callers.](/assets/2027-01-01-we-defined-full-stack-wrong/full-stack.svg)
 
-On the right, a UI is one of the API's callers, and there can be as many of them as you like. The database has gone from the picture because nobody outside the service should be reading it.
+On the right, everything starts with the feature file. It says what should happen, in plain words, before anyone writes any code. The three contracts are how everybody outside the service gets to rely on it.
 
-## One Dog and Three Contracts
+A UI is one of the API's callers, and there can be as many of them as you like. The database has gone from the picture because nobody outside the service should be reading it.
+
+It's easier to see with something that could really happen, so let's follow one dog through that picture. A rescue centre needs a rule for who gets a dog next, and plenty of people outside the centre need to know the answer.
+
+## Who Gets Biscuit
 
 Biscuit is a dog in a rescue centre, and three families want to take Biscuit home. They're all made up, and there's no code behind any of this, only the files below.
 
@@ -43,7 +48,11 @@ The centre holds a dog for one family at a time. Everyone else waits in a queue.
 
 During the week the centre finds out that Biscuit isn't safe with cats. Then Friday ends and the Morgans haven't visited, so they lose their hold. The Patels are next, but they have the cat. Biscuit is held for the Joneses instead.
 
-That's the behaviour, and it's the part to solve once. Here it is again as a scenario in a feature file, which people can read and a test can run.
+### The Centre Agrees the Rules
+
+That's the behaviour, and everything else rests on it. Before there's any code or any contract, somebody has to agree what happens when a hold runs out and the next family has a cat.
+
+A [feature file](https://cucumber.io/docs/gherkin/reference/) is where you write that down. People can read it and tell you whether it's right, and a test can run it and tell you whether the code does it. Here's Biscuit's Friday night as a scenario.
 
 ```gherkin
 @operation:publish_hold_moved
@@ -57,6 +66,8 @@ Scenario: A lapsed hold goes to the next household the dog can live with
   And the Patels are passed over because of their cat
   And one "hold moved" event is published, from the Morgans to the Joneses
 ```
+
+There's no screen and no database in there, so it stays true whatever gets built around it.
 
 Now other people need to know what happened on Friday night. Some of them want to ask, some need to be told, and some will look back on it months later. Each of those gets a contract.
 
@@ -370,7 +381,7 @@ Here's how each one breaks.
 
 ![A flow from left to right. A blue box, your service, makes one small change. Three arrows lead from it to three orange boxes, and each of those leads to a box saying who notices. API contract: rename held_until, and it is noticed straight away, because the caller gets an error and comes to find you. Event contract: drop event_id, and it is noticed later, when the Joneses get the same email twice. Data contract: count a cancelled hold as lapsed, and it may never be noticed, because the report still runs with the wrong number on it.](/assets/2027-01-01-we-defined-full-stack-wrong/contracts-break.svg)
 
-The hard part is the decisions behind those fields. What happens if Friday's event turns up after Saturday's? Do the Patels get told why they were skipped? What do you keep when the Morgans ask to be forgotten? You have to go and ask people, because no framework knows the answers.
+The hard part is the decisions behind those fields. What happens if Friday's event turns up after Saturday's? Do the Patels get told why they were skipped? What do you keep when the Morgans ask to be forgotten? You have to go and ask people, because no framework knows. Each answer is another scenario for the feature file.
 
 I ran into one of those questions in my own [Lambda template](https://github.com/hungovercoders/template-aws-api), which has all three contracts on an example service that runs locally. The events were meant to follow CloudEvents, a standard shape for an event. EventBridge puts a wrapper of its own round each one, so what arrives is [only partly a CloudEvent](/blog/2026-11-16-asyncapi-cloudevents-data-contract-software-factory-unit/#cloudevents-in-a-borrowed-envelope). If I did it again I'd explore the other options before committing to EventBridge blindly.
 
@@ -382,7 +393,7 @@ Picture the rescue centre with a different UI for everyone who uses it. A volunt
 
 They do all have to agree about who has Biscuit. A screen that works out the queue for itself would put the Patels next, because it never heard about the cats.
 
-The cat rule belongs behind the contract, where it's written once. Put it in the UI and everybody who makes their own has to write it again, and get it right.
+The cat rule belongs in the feature file and behind the contract, where it's written once. Put it in the UI and everybody who makes their own has to write it again, and get it right.
 
 Some people won't have a screen at all. They'll ask an agent, and the agent will reach the rescue centre through an [MCP](https://modelcontextprotocol.io) server. That server is often a thin layer over the same API, so the cat rule still holds and nobody has to write it again.
 
@@ -396,16 +407,17 @@ That covers data as well as functionality, and published messages as well as req
 
 ## A Better Question
 
-Take one thing that happens in a business, such as a dog changing hands. Could you write the contract for the API that records it, the event it causes and the data it leaves behind? Could you say what breaks, and for whom, when a field changes?
+Take one thing that happens in a business, such as a dog changing hands. Could you write down what should happen, in a feature file that the business can read and a test can run? Could you write the contracts for the API that records it, the event it causes and the data it leaves behind? Could you say what breaks, and for whom, when a field changes?
 
 Ask those instead of "are you full stack?" They cover more than a form and an endpoint, and the answers still count when everyone has a UI of their own.
 
-Write those contracts and the behaviour behind them for every service, and you have the specification of an entire business. It can go online like a crochet pattern, ready to hand to agents to build. That's the idea behind [sysspec](https://sysspec.dev), which will get a post of its own.
+Write the feature files and the contracts for every service, and you have the specification of an entire business. It can go online like a crochet pattern, ready to hand to agents to build. That's the idea behind [sysspec](https://sysspec.dev), which will get a post of its own.
 
-To see a service built from its contracts and tested by them, look at [template-aws-api](https://github.com/hungovercoders/template-aws-api), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
+To see a service built from its feature files and contracts, and tested by them, look at [template-aws-api](https://github.com/hungovercoders/template-aws-api), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
 
 ## Sources and Further Reading
 
+- [Gherkin](https://cucumber.io/docs/gherkin/reference/), the language the feature file is written in.
 - The [OpenAPI Initiative](https://www.openapis.org), [AsyncAPI](https://www.asyncapi.com/docs) and the [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/home), for the three contracts.
 - [Data Contracts](https://martinfowler.com/articles/data-contracts.html) on Martin Fowler's site, for more on the third one.
 - [Steve Yegge's platform rant](https://courses.cs.washington.edu/courses/cse452/22wi/papers/yegge-platform-rant.html), for the Amazon story.
