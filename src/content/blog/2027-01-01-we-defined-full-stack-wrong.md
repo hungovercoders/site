@@ -376,7 +376,7 @@ Take one thing that happens in a business, a dog changing hands say. A full stac
 
 It's a bigger ask than a form and an endpoint, and it's what we should all expect from our software.
 
-Do that for every service and you have the specification of an entire business. It can go online like a crochet pattern, ready to hand to agents to build. That's the idea behind [sysspec](https://github.com/hungovercoders/sysspec), which will get a post of its own.
+Do that for every service and you have the specification of an entire business. It can go online like a crochet pattern, ready to hand to agents to build. That's the idea behind [sysspec](https://sysspec.dev), which will get a post of its own.
 
 To see a service built from its contracts and tested by them, look at [template-aws-api](https://github.com/hungovercoders/template-aws-api), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
 
