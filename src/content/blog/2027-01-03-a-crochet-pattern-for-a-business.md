@@ -89,12 +89,18 @@ Somebody from the rescue centre could read that and tell you whether it's right.
 
 ## The Same Pattern in Two Yarns
 
-Whoever makes a service does it in a repository of their own. They pin a release of the pattern, and the copy they fetch is read-only.
+Whoever makes a service does it in a repository of their own. They pin a release of the pattern, and the copy they fetch is read-only. You can take one service, or the whole business with `--all`.
 
 ```bash
-sysspec pin holds --repo <owner>/<specs-repo>
+sysspec pin --all --repo <owner>/<specs-repo>
 sysspec fetch
 ```
+
+```text
+pinned the system in contracts.lock: 2 services, at releases that fit together
+```
+
+Releases that don't fit together are refused, so you can't end up with a Holds and a Visits that disagree about the news passing between them.
 
 Claude Code made Holds twice from the same release, once in Node and once in Python. Then `sysspec verify` ran the pattern's scenarios against each of them, the way you'd measure a tension square.
 
@@ -159,9 +165,8 @@ That change altered an API answer from a number to a list, and sysspec refused t
 
 ## What's Still Missing
 
-Making the rescue centre turned up three things that a pattern for a whole business needs and sysspec doesn't do yet.
+Making the rescue centre turned up three things that a pattern for a whole business needs and sysspec didn't do. Taking the whole pattern in one go was the first, and `--all` was added because of it. The other two are still missing.
 
-- **Take the whole pattern.** You pin one service at a time. Nothing yet says "give me the rescue centre" and fetches all of it, at versions that belong together.
 - **Check the pieces together.** Each service is verified alone. Running Holds and Visits together and following Biscuit through both was a script on the side.
 - **Measure the data.** The data contract for `dog_holds` is checked as a document, but `verify` doesn't look at the rows a service writes, and nothing says where they should live. The Node version wrote them to a file and the Go version put them at a web address of its own.
 
