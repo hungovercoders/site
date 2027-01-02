@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="t d">
+<title id="t">The five services in the rescue centre</title>
+<desc id="d">Five boxes joined from left to right. Dogs knows who is ready for a home and Applications knows who has asked, and both lead to Holds, which decides who gets the dog and who waits. Holds leads to Visits, where somebody sees their home. Visits leads to Adoptions, for the papers and the fee. An arrow labelled the dog has gone home runs from Adoptions back to Dogs.</desc>
+<defs><style>
+.b { font-family: 'Atkinson', system-ui, sans-serif; font-size: 13px; fill: rgb(34, 41, 57); }
+.m { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; fill: rgb(96, 115, 159); }
+.pill { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; fill: #fff; }
+.f { stroke: rgb(96, 115, 159); fill: none; stroke-width: 1.8; }
+.spec { fill: #fee5d9; stroke: #e16e3c; stroke-width: 1.5; } .specH { fill: #e16e3c; }
+.svc { fill: #fff; stroke: #2337ff; stroke-width: 1.5; } .svcH { fill: #2337ff; }
+.old { fill: #fff; stroke: rgb(96, 115, 159); stroke-width: 1.5; } .oldH { fill: rgb(96, 115, 159); }
+.yarn { fill: #fff; stroke: #7350dc; stroke-width: 1.5; } .yarnH { fill: #7350dc; }
+.ok { fill: #d8f1e1; stroke: #1ea672; stroke-width: 1.5; } .okH { fill: #1ea672; }
+.bg { fill: #f8f9fb; } .tip { fill: rgb(96, 115, 159); }
+</style><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" class="tip"/></marker></defs>
+<rect width="720" height="220" class="bg"/>
+<rect x="15" y="40" width="156" height="70" rx="6" class="svc"/>
+<rect x="15" y="40" width="156" height="22" rx="6" class="svcH"/>
+<text x="93.0" y="55" text-anchor="middle" class="pill">DOGS</text>
+<text x="27" y="82" class="b">Who is ready</text>
+<text x="27" y="100" class="b">for a home</text>
+<rect x="15" y="130" width="156" height="70" rx="6" class="svc"/>
+<rect x="15" y="130" width="156" height="22" rx="6" class="svcH"/>
+<text x="93.0" y="145" text-anchor="middle" class="pill">APPLICATIONS</text>
+<text x="27" y="172" class="b">Who has asked</text>
+<text x="27" y="190" class="b">for which dog</text>
+<rect x="206" y="85" width="146" height="70" rx="6" class="svc"/>
+<rect x="206" y="85" width="146" height="22" rx="6" class="svcH"/>
+<text x="279.0" y="100" text-anchor="middle" class="pill">HOLDS</text>
+<text x="218" y="127" class="b">Who gets the dog</text>
+<text x="218" y="145" class="b">and who waits</text>
+<rect x="387" y="85" width="146" height="70" rx="6" class="svc"/>
+<rect x="387" y="85" width="146" height="22" rx="6" class="svcH"/>
+<text x="460.0" y="100" text-anchor="middle" class="pill">VISITS</text>
+<text x="399" y="127" class="b">Somebody goes</text>
+<text x="399" y="145" class="b">to see their home</text>
+<rect x="568" y="85" width="140" height="70" rx="6" class="svc"/>
+<rect x="568" y="85" width="140" height="22" rx="6" class="svcH"/>
+<text x="638.0" y="100" text-anchor="middle" class="pill">ADOPTIONS</text>
+<text x="580" y="127" class="b">The papers</text>
+<text x="580" y="145" class="b">and the fee</text>
+<path d="M171,75 C192,75 184,110 202,110" class="f" marker-end="url(#ar)"/>
+<path d="M171,165 C192,165 184,130 202,130" class="f" marker-end="url(#ar)"/>
+<path d="M352,120 L383,120" class="f" marker-end="url(#ar)"/>
+<path d="M533,120 L564,120" class="f" marker-end="url(#ar)"/>
+<path d="M638,85 L638,18 L93,18 L93,36" class="f" marker-end="url(#ar)"/>
+<text x="365" y="34" text-anchor="middle" class="m">the dog has gone home</text>
+</svg>
