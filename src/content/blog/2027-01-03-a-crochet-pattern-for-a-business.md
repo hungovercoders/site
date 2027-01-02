@@ -92,8 +92,8 @@ Somebody from the rescue centre could read that and tell you whether it's right.
 The whole pattern is [on GitHub](https://github.com/hungovercoders/rescue-centre), with every version made from it. Whoever makes a service would normally do it in a repository of their own. They pin a release of the pattern, and the copy they fetch is read-only. You can take one service, or the whole business with `--all`.
 
 ```bash
-sysspec pin --all --repo hungovercoders/rescue-centre
-sysspec fetch
+npx sysspec pin --all --repo hungovercoders/rescue-centre
+npx sysspec fetch
 ```
 
 ```text
