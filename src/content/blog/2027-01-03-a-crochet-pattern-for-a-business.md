@@ -176,6 +176,14 @@ The pattern had a mistake of its own too. The first version said "one hold has m
 
 That change altered an API answer from a number to a list, and sysspec refused to let it through as a small edit. Anybody already making version 1 would have been caught out, so it wanted a new major version, and it named Visits as the service to check with.
 
+## Say It Once
+
+sysspec could name Visits because Visits had written down that it listens to Holds. In a lot of systems nobody has written that down anywhere, and you find out who depends on you when you break them.
+
+Systems get complicated when rules are copied and dependencies are hidden in the code. The cat rule ends up in the booking screen, a report and a script that runs at midnight, and one day somebody changes two of them. A pattern says the rule once and says who relies on whom. The rule is still coded every time somebody makes the service, in Node, in Python and in Go, and the same scenarios check every one.
+
+That doesn't make the business any simpler. There's still a queue, a hold and a family with a cat, but you can see them all without reading the code. You only see what somebody wrote down, mind. Nobody had written that Holds needs to hear about a visit, and it stayed hidden until an agent tried to build from the pattern.
+
 ## What's Still Missing
 
 Making the rescue centre turned up three things that a pattern for a whole business needs and sysspec didn't do. It couldn't take the whole pattern in one go, check the services together, or look at the data a service had written. All three were added because of this post, and you've seen them above.
