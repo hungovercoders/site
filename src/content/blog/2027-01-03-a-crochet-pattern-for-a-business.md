@@ -13,7 +13,7 @@ image:
   path: /assets/2027-01-03-a-crochet-pattern-for-a-business/link.png
 ---
 
-A crochet pattern goes online and a stranger makes the same blanket from it, in their own colours. I want to do that with an entire business: write its specifications down, put them online, and hand them to agents to build.
+A crochet pattern goes online and a stranger makes the same blanket from it, in their own colours. I want to do that with an entire business, by putting its specifications online and handing them to agents to build.
 
 That's what [sysspec](https://sysspec.dev) is for. On Friday I said [it would get a post of its own](/blog/2027-01-01-we-defined-full-stack-wrong/#a-better-question), and this is it. We'll write the pattern for a small dog rescue centre, have it made by agents that have never seen it before, and drop a stitch on purpose to see who notices.
 
@@ -29,7 +29,7 @@ The specification of a business needs the same parts.
 
 ![Five rows, each with an arrow from a part of a crochet pattern on the left to its match in sysspec on the right. Abbreviations, what dc means in this pattern, match concepts, what a hold is and its rules. Rows, what to do in order, match feature files, what should happen and when. Joins, how the pieces fit together, match contracts for the API, the event and the data. The tension square, does yours match the pattern, matches verify, does your service match the specs. Yarn and hook are your choice, and so are the code and the cloud.](/assets/2027-01-03-a-crochet-pattern-for-a-business/pattern-parts.svg)
 
-The last row matters as much as the others. The pattern leaves the code and the cloud to whoever is making it.
+The pattern leaves the code and the cloud to whoever is making it.
 
 ## Biscuit Needs a Home Visit
 
@@ -87,7 +87,7 @@ sysspec turns the folder into a website, and that's the bit you'd share. Here's 
 
 Somebody from the rescue centre could read that and tell you whether it's right. An agent can read the same specs through sysspec's [MCP server](https://sysspec.dev/mcp/).
 
-## The Same Pattern in Two Yarns
+## Made in Two Yarns
 
 The whole pattern is [on GitHub](https://github.com/hungovercoders/rescue-centre), with every version made from it. Whoever makes a service would normally do it in a repository of their own. They pin a release of the pattern, and the copy they fetch is read-only. You can take one service, or the whole business with `--all`.
 
@@ -114,7 +114,9 @@ Claude Code made Holds twice from the same release, once in Node and once in Pyt
 sysspec verify: ok - this repository satisfies holds/v1.0.0
 ```
 
-One more check, which replays the pattern's example messages, wasn't run. The data contract line reads the rows each version wrote about holds that ended, and compares them with what the pattern promises. The null service line runs the same tests against a fake service that says yes to everything. Every scenario has to fail there, because a test that passes against nothing isn't checking anything.
+The data contract line reads the rows each version wrote about holds that ended, and compares them with what the pattern promises. The null service line runs the same tests against a fake service that says yes to everything. Every scenario has to fail there, because a test that passes against nothing isn't checking anything. There's an optional check as well, not in this run, that replays the pattern's example messages and needs Docker.
+
+To try it yourself, clone the repository and run `builds/verify.sh holds-node`.
 
 ![A flow from left to right. An orange box, the pattern, holds version 1.0.0 with 13 scenarios, has arrows to two purple boxes: Node, 128 lines of JavaScript, and Python, 173 lines of Python. Both have arrows to one green box, verify, where 13 of 13 scenarios pass for both.](/assets/2027-01-03-a-crochet-pattern-for-a-business/two-yarns.svg)
 
@@ -137,7 +139,7 @@ There's a catch in that test. Claude Code wrote the pattern as well, so it had s
 
 The fair test is an agent that has only ever seen the pattern. Two fresh ones were given the released specs, sysspec and its instructions for building a service. One made Holds in Go, the other made Visits in Python, and neither was shown any earlier version.
 
-Both passed `verify` on their first run, and neither took much more than three minutes. Put together, they gave Biscuit to the Joneses and booked the visit for 15 January, the same as before.
+Both passed `verify` on their first run, and neither took much more than three minutes. Put together, they gave Biscuit to the Joneses and booked the visit for 15 January.
 
 They also came back with a list of everything they'd had to guess. Nobody had said what happens when a hold runs out and there's no other family waiting. The Node version lets Biscuit go, so anyone can ask. The Go version leaves Biscuit on hold for the Morgans, who never turned up.
 
@@ -149,7 +151,7 @@ Neither of those is a coding mistake. They're questions for the rescue centre, a
 
 ## Dropping a Stitch
 
-A pattern is only worth following if you can tell when you've gone wrong. To try that, one line of the Node version was changed so that it ignored cats.
+A pattern is only worth following if you can tell when you've gone wrong. To try that, Claude Code changed one line of the Node version, in `builds/holds-node/server.mjs`, so that it ignored cats.
 
 ```js
 // before
@@ -180,18 +182,22 @@ That change altered an API answer from a number to a list, and sysspec refused t
 
 sysspec could name Visits because Visits had written down that it listens to Holds. In a lot of systems nobody has written that down anywhere, and you find out who depends on you when you break them.
 
-Systems get complicated when rules are copied and dependencies are hidden in the code. The cat rule ends up in the booking screen, a report and a script that runs at midnight, and one day somebody changes two of them. A pattern says the rule once and says who relies on whom. The rule is still coded every time somebody makes the service, in Node, in Python and in Go, and the same scenarios check every one.
+Systems get complicated when rules are copied and dependencies are hidden in the code. The cat rule ends up in three places, and one day somebody changes two of them.
+
+![Two flows, one above the other, each from left to right. In the top one the cat rule is copied into the code three times and changed in two. The booking screen and the report say no cats, and the midnight script still says cats are fine. Nobody checks, so the Patels could get Biscuit. In the bottom one the pattern holds the cat rule and its scenarios. It leads to the Node, Python and Go versions, which all say no cats, and the three lead to verify, where the same scenarios check all of them.](/assets/2027-01-03-a-crochet-pattern-for-a-business/say-it-once.svg)
+
+The rule is still coded every time somebody makes the service. One set of scenarios checks every copy.
 
 That doesn't make the business any simpler. There's still a queue, a hold and a family with a cat, but you can see them all without reading the code. You only see what somebody wrote down, mind. Nobody had written that Holds needs to hear about a visit, and it stayed hidden until an agent tried to build from the pattern.
 
 ## What's Still Missing
 
-Making the rescue centre turned up three things that a pattern for a whole business needs and sysspec didn't do. It couldn't take the whole pattern in one go, check the services together, or look at the data a service had written. All three were added because of this post, and you've seen them above.
+sysspec couldn't always do everything above. Taking the whole pattern in one go, checking the services together and reading the data a service wrote were all added because the rescue centre needed them.
 
-These are still missing.
+It needs two more.
 
 - **Say where the data lives.** The pattern says what a row of `dog_holds` looks like and not where to put it. The Node version wrote a file and the Go version put the rows at a web address of its own, so only the versions that write a file have had their rows checked.
-- **See one service call another.** Holds and Visits only share news, and `verify` can watch that. If one service asked another a question directly, it wouldn't see it.
+- **See one service call another.** Holds and Visits only share news, and `verify` can watch that. If one service asked another a question directly, [it wouldn't see it](https://github.com/hungovercoders/sysspec/blob/main/website/src/content/docs/contracts-lock.md#the-services-together).
 
 ## Would You Make One
 
