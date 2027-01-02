@@ -89,10 +89,10 @@ Somebody from the rescue centre could read that and tell you whether it's right.
 
 ## The Same Pattern in Two Yarns
 
-Whoever makes a service does it in a repository of their own. They pin a release of the pattern, and the copy they fetch is read-only. You can take one service, or the whole business with `--all`.
+The whole pattern is [on GitHub](https://github.com/hungovercoders/rescue-centre), with every version made from it. Whoever makes a service would normally do it in a repository of their own. They pin a release of the pattern, and the copy they fetch is read-only. You can take one service, or the whole business with `--all`.
 
 ```bash
-sysspec pin --all --repo <owner>/<specs-repo>
+sysspec pin --all --repo hungovercoders/rescue-centre
 sysspec fetch
 ```
 
@@ -191,7 +191,7 @@ Two services is a long way from a real business. Somebody still has to sit with 
 
 Once that answer is written down, nobody has to work it out again. Another rescue centre could take the same pattern, change the seven days to ten, and have it made in whatever they like to run.
 
-Have a look round [the sysspec demo](https://demo.sysspec.dev), a pattern for a small shop, or see [sysspec on GitHub](https://github.com/hungovercoders/sysspec), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
+[Take the rescue centre pattern](https://github.com/hungovercoders/rescue-centre) and make your own version of it. Have a look round [the sysspec demo](https://demo.sysspec.dev), a pattern for a small shop, or see [sysspec on GitHub](https://github.com/hungovercoders/sysspec), or in case I renamed it drunkenly check out [hungovercoders github](https://github.com/hungovercoders). Cheers!
 
 ## Sources and Further Reading
 
