@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="t d">
 <title id="t">The parts of a crochet pattern, and the parts of a business pattern</title>
-<desc id="d">Five rows, each with an arrow from a part of a crochet pattern on the left to its match in sysspec on the right. Abbreviations, what dc means in this pattern, match concepts, what a hold is and its rules. Rows, what to do in order, match feature files, what should happen and when. Joins, how the pieces fit together, match contracts for the API, the event and the data. The tension square, does yours match the pattern, matches verify, does your service match the specs. Yarn and hook are your choice, and so are the code and the cloud.</desc>
+<desc id="d">Five rows, each with an arrow from a part of a crochet pattern on the left to its match in sysspec on the right. Abbreviations, what dc means in this pattern, match concepts, what a hold is and its rules. Rows, what to do in order, match feature files, what should happen and when. Joins, how the pieces fit together, match contracts for the APIs, events and data. The tension square, does yours match the pattern, matches verify, does your service match the specs. Yarn and hook are your choice, and so are the code and the cloud.</desc>
 <defs><style>
 .b { font-family: 'Atkinson', system-ui, sans-serif; font-size: 13px; fill: rgb(34, 41, 57); }
 .m { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; fill: rgb(96, 115, 159); }
@@ -39,7 +39,7 @@
 <rect x="400" y="164" width="300" height="52" rx="6" class="spec"/>
 <rect x="400" y="164" width="300" height="22" rx="6" class="specH"/>
 <text x="550.0" y="179" text-anchor="middle" class="pill">CONTRACTS</text>
-<text x="412" y="206" class="b">The API, the event and the data</text>
+<text x="412" y="206" class="b">The APIs, events and data</text>
 <path d="M320,191 L396,191" class="f" marker-end="url(#ar)"/>
 <rect x="20" y="236" width="300" height="52" rx="6" class="old"/>
 <rect x="20" y="236" width="300" height="22" rx="6" class="oldH"/>
