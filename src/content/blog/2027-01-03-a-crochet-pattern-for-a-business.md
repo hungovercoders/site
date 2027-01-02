@@ -107,17 +107,29 @@ Claude Code made Holds twice from the same release, once in Node and once in Pyt
 ```text
   pass    the bound feature suite, through the recording proxy
   pass    evidence - every exchange valid, every documented response, event and message reached
+  pass    data contract - the rows the implementation holds are as it says
   pass    null service - the suite against a service that answers 200 {}
   pass    schema fuzz
 
 sysspec verify: ok - this repository satisfies holds/v1.0.0
 ```
 
-A fifth check, which replays the pattern's example messages, wasn't run. The third line runs the same tests against a fake service that says yes to everything. Every scenario has to fail there, because a test that passes against nothing isn't checking anything.
+One more check, which replays the pattern's example messages, wasn't run. The data contract line reads the rows each version wrote about holds that ended, and compares them with what the pattern promises. The null service line runs the same tests against a fake service that says yes to everything. Every scenario has to fail there, because a test that passes against nothing isn't checking anything.
 
 ![A flow from left to right. An orange box, the pattern, holds version 1.0.0 with 13 scenarios, has arrows to two purple boxes: Node, 128 lines of JavaScript, and Python, 173 lines of Python. Both have arrows to one green box, verify, where 13 of 13 scenarios pass for both.](/assets/2027-01-03-a-crochet-pattern-for-a-business/two-yarns.svg)
 
-With Visits running beside it, either version of Holds gives Biscuit to the Joneses, and Visits books them in by 15 January. You can swap the Node one for the Python one and Visits carries on as before.
+That checks each piece on its own. The pieces still have to join, so `verify` can also run against the two services together while the scenario follows Biscuit from one to the other.
+
+```text
+  holds -> visits on holds.moved.v1: 1 event(s)
+  pass    the suite against the running services
+  pass    together - every exchange valid, every service reached, every channel between them carrying events
+  pass    null service - the suite against services that answer 200 {}
+
+sysspec verify: ok - the running services work together as holds/v1.0.0, visits/v1.0.0
+```
+
+Either version of Holds gives Biscuit to the Joneses, and Visits books them in by 15 January. You can swap the Node one for the Python one and Visits carries on as before.
 
 There's a catch in that test. Claude Code wrote the pattern as well, so it had seen the answers.
 
@@ -146,15 +158,16 @@ const canLiveWith = (dog, who) => dog.safe_with_cats || !who.has_cat;
 const canLiveWith = () => true;
 ```
 
-The API still looked perfect. sysspec threw 945 generated requests at it and every one passed, because the answers were all the right shape. They were just about the wrong family.
+The API still looked perfect. sysspec threw 936 generated requests at it and every one passed, because the answers were all the right shape. They were just about the wrong family.
 
 ```text
   FAIL    the bound feature suite, through the recording proxy
   FAIL    evidence - every exchange valid, every documented response, event and message reached
+  pass    data contract - the rows the implementation holds are as it says
   pass    null service - the suite against a service that answers 200 {}
   pass    schema fuzz
 
-sysspec verify: REFUSED - 2 of 5 checks failed against holds/v1.0.0
+sysspec verify: REFUSED - 2 of 6 checks failed against holds/v1.0.0
 ```
 
 Two scenarios failed, and both were about the cat. A contract can tell you that `status` is either `held` or `waiting`. Only the feature file knows that it shouldn't be `held` for the Patels.
@@ -165,10 +178,12 @@ That change altered an API answer from a number to a list, and sysspec refused t
 
 ## What's Still Missing
 
-Making the rescue centre turned up three things that a pattern for a whole business needs and sysspec didn't do. Taking the whole pattern in one go was the first, and `--all` was added because of it. The other two are still missing.
+Making the rescue centre turned up three things that a pattern for a whole business needs and sysspec didn't do. It couldn't take the whole pattern in one go, check the services together, or look at the data a service had written. All three were added because of this post, and you've seen them above.
 
-- **Check the pieces together.** Each service is verified alone. Running Holds and Visits together and following Biscuit through both was a script on the side.
-- **Measure the data.** The data contract for `dog_holds` is checked as a document, but `verify` doesn't look at the rows a service writes, and nothing says where they should live. The Node version wrote them to a file and the Go version put them at a web address of its own.
+These are still missing.
+
+- **Say where the data lives.** The pattern says what a row of `dog_holds` looks like and not where to put it. The Node version wrote a file and the Go version put the rows at a web address of its own, so only the versions that write a file have had their rows checked.
+- **See one service call another.** Holds and Visits only share news, and `verify` can watch that. If one service asked another a question directly, it wouldn't see it.
 
 ## Would You Make One
 
